@@ -6,7 +6,7 @@ import { FridayCalendar } from "@/components/friday-calendar";
 import { HeroGreeting } from "@/components/hero-greeting";
 import { mission, site } from "@/content/site";
 import { HomeGallery } from "@/components/home-gallery";
-import { HomeEvents, HomeFaqs, HomeJumuahTime, HomeNews, HomeNextUp } from "@/components/home-sections";
+import { HomeEvents, HomeFaqs, HomeJumuahTime, HomeNews } from "@/components/home-sections";
 
 const featureImages = [
   "/cards/services.png",
@@ -50,8 +50,6 @@ export default function Home() {
           </section>
           <AcncBadge />
         </div>
-
-        <HomeNextUp />
 
         <section className="pt-16">
           <h2 className="text-2xl font-bold sm:text-3xl">

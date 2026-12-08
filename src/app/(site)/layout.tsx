@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Banner, Header } from "@/components/header";
+import { PrayerStripData } from "@/components/home-sections";
 import { Footer } from "@/components/footer";
 import { Announcement } from "@/components/announcement";
 import { OrgJsonLd } from "@/components/org-json-ld";
@@ -13,6 +14,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       </Suspense>
       <Announcement />
       <Banner />
+      <Suspense fallback={null}>
+        <PrayerStripData />
+      </Suspense>
       {/* The header reads the current address, which is unknown for pages like /news/[slug] until a visitor arrives. */}
       <Suspense fallback={<div aria-hidden className="site-header-space" />}>
         <Header />

@@ -357,6 +357,30 @@ html[data-loading="1"] .wis-progress-bar,
   .banner-static { display: block; }
 }
 
+/* ---- Next prayer strip under the top banner: Home page only, slides slowly (components/prayer-strip.tsx) ---- */
+.prayer-strip { display: block; overflow: hidden; }
+html:not([data-home="1"]) .prayer-strip { display: none; }
+.prayer-strip-marquee {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.55rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+}
+.prayer-strip-track {
+  display: flex;
+  width: max-content;
+  animation: prayer-slide 60s linear infinite;
+}
+.prayer-strip:hover .prayer-strip-track,
+.prayer-strip:active .prayer-strip-track { animation-play-state: paused; }
+@keyframes prayer-slide { to { transform: translateX(-50%); } }
+.prayer-strip-static { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .prayer-strip-marquee { display: none; }
+  .prayer-strip-static { display: block; }
+}
+
 /* ---- Scrolling animations. They follow the scroll, so they play on the way down and again on the way up.
    Browsers without support, and visitors who prefer less motion, simply see everything as normal. ---- */
 @supports (animation-timeline: view()) {

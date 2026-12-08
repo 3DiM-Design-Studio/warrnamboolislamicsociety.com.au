@@ -1,11 +1,9 @@
 import { Suspense } from "react";
 import { EventCard, PostCard } from "@/components/story-cards";
 import { CardsSkeleton, FaqSkeleton, SectionHeadingSkeleton, Skeleton } from "@/components/skeletons";
-import { NextUp } from "@/components/next-up";
+import { PrayerStrip } from "@/components/prayer-strip";
 import { SectionHeading } from "@/components/section-heading";
-import { eventDateText, eventPhase } from "@/lib/event-dates";
 import { getFaqs, getJumuah, getPosts, getToday, getTodayIqamah, getUpcomingEvents } from "@/lib/content";
-import { fmtHM } from "@/lib/prayer";
 
 // Each part of the home page that reads from the database loads on its own, so the hero, the three service
 // cards and the menu show straight away while these fill in (each one shows a grey placeholder meanwhile).
@@ -116,42 +114,7 @@ export function HomeFaqs() {
   );
 }
 
-async function NextUpData() {
-  const [iqamah, events, today] = await Promise.all([getTodayIqamah(), getUpcomingEvents(), getToday()]);
-  const e = events[0];
-  return (
-    <NextUp
-      iqamah={iqamah}
-      event={
-        e
-          ? { id: e.id, title: e.title, when: eventDateText(e), time: fmtHM(e.event_time.slice(0, 5)), place: e.place, ongoing: eventPhase(e, today) === "ongoing" }
-          : null
-      }
-    />
-  );
-}
-
-/** The next prayer and the next event, just under the top picture. */
-export function HomeNextUp() {
-  return (
-    <Suspense
-      fallback={
-        <div role="status" aria-busy="true" className="grid gap-4 sm:grid-cols-2">
-          <span className="sr-only">Loading the next prayer and event</span>
-          {[0, 1].map((i) => (
-            <div key={i} aria-hidden className="flex items-center gap-4 rounded-2xl bg-card p-5 sm:p-6">
-              <Skeleton className="size-12 shrink-0 rounded-full" />
-              <div className="grid flex-1 gap-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-7 w-40" />
-                <Skeleton className="h-4 w-48 max-w-full" />
-              </div>
-            </div>
-          ))}
-        </div>
-      }
-    >
-      <NextUpData />
-    </Suspense>
-  );
+/** The moving "next prayer" strip, shown under the top banner on the Home page only. */
+export async function PrayerStripData() {
+  return <PrayerStrip iqamah={await getTodayIqamah()} />;
 }
