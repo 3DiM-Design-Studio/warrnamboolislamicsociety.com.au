@@ -18,8 +18,8 @@ export function HeroGreeting() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIndex(greetings.length - 1);
-      return;
+      const t = setTimeout(() => setIndex(greetings.length - 1), 0);
+      return () => clearTimeout(t);
     }
     const timers = greetings.slice(1).map((_, i) =>
       setTimeout(() => setIndex(i + 1), (i + 1) * STEP_MS),

@@ -61,11 +61,14 @@ export function PrayerTimetable({ iqamah }: { iqamah?: TodayIqamah | null }) {
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const d = new Date();
-    setNow(d);
-    setAnchor(d);
-    // A seven-column week is too tight on a phone, so start on the day view there.
-    if (window.matchMedia("(max-width: 767px)").matches) setView("day");
+    const t = setTimeout(() => {
+      const d = new Date();
+      setNow(d);
+      setAnchor(d);
+      // A seven-column week is too tight on a phone, so start on the day view there.
+      if (window.matchMedia("(max-width: 767px)").matches) setView("day");
+    }, 0);
+    return () => clearTimeout(t);
   }, []);
 
   // Open scrolled to around Fajr instead of the middle of the night.

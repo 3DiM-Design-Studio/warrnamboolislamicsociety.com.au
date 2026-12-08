@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const weekdays = ["S", "M", "T", "W", "T", "F", "S"];
 
 // Month grid with every Friday (Jumu'ah) highlighted. Uses the visitor's current date.
-export function FridayCalendar() {
-  const [now, setNow] = useState<Date | null>(null);
+// Today (as a number that only changes at midnight). The server cannot know it, so it sends null.
+const noSubscribe = () => () => {};
+const today0 = () => new Date().setHours(0, 0, 0, 0);
 
-  useEffect(() => setNow(new Date()), []);
+export function FridayCalendar() {
+  const day = useSyncExternalStore(noSubscribe, today0, () => null);
+  const now = day === null ? null : new Date(day);
 
   if (!now)
     return <div className="h-96 w-full max-w-sm rounded-2xl bg-white/60" />;
