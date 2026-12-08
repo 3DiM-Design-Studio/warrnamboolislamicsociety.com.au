@@ -229,6 +229,7 @@ export const GUIDE: Group[] = [
             heading: "Email the subscribers",
             blocks: [
               { t: "flow", items: ["Switch on “Email subscribers”", "Save", "The whole Newsletter list gets an email"] },
+              { t: "tip", text: "Event emails go to the Newsletter list only. People who joined as members are on that list only if they ticked “Email me about events and news”." },
               { t: "warn", text: "The announcement goes out once per event. Check the date and time first." },
             ],
           },
@@ -335,7 +336,7 @@ export const GUIDE: Group[] = [
             blocks: [
               { t: "flow", items: ["Visitor fills the Membership form", "They appear here", "Nothing to approve"] },
               { t: "tip", text: "The form has a box “Email me about events and news”. If a member ticks it, their email also joins the Newsletter list after they pay, so they get event emails, reminders and updates with an Unsubscribe link. If their email is already on the list, the form says “You are already subscribed” instead. Members who do not tick it are not emailed." },
-              { t: "tip", text: "Use the suburb filter and the sort choice above the list to find people. A bar on Overview and a number beside Members show new joiners until you open this page." },
+              { t: "tip", text: "Membership starts from $5. The member chooses the amount. Use the suburb filter and the sort choice above the list to find people. A bar on Overview and a number beside Members show new joiners until you open this page." },
             ],
           },
           {
@@ -396,13 +397,13 @@ export const GUIDE: Group[] = [
       {
         slug: "newsletter",
         title: "Newsletter",
-        summary: "Emails collected from the website footer.",
+        summary: "Emails collected from the website footer and the Membership form.",
         parts: [
           {
             heading: "How it works",
             blocks: [
               { t: "flow", items: ["Visitor types email in the footer, or ticks the box on the Membership form", "It appears here", "They get your event emails"] },
-              { t: "list", items: ["Unsubscribe stops emails to that person. Subscribe again brings them back.", "Delete removes the email completely.", "Download spreadsheet saves an Excel file with a summary page and the full list of emails. It follows the filter you picked (all, subscribed or unsubscribed). The emails are private, so keep the file in the committee.", "Every email has an Unsubscribe link. Those people are marked here automatically."] },
+              { t: "list", items: ["After signing up in the footer, a visitor sees a thank-you page. A member who ticks the box on the Membership form joins this list after paying.", "Unsubscribe stops emails to that person. Subscribe again brings them back.", "Delete removes the email completely.", "Download spreadsheet saves an Excel file with a summary page and the full list of emails. It follows the filter you picked (all, subscribed or unsubscribed). The emails are private, so keep the file in the committee.", "Every email has an Unsubscribe link. Those people are marked here automatically."] },
             ],
           },
         ],
