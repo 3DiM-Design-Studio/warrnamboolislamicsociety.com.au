@@ -268,7 +268,7 @@ function Card({
 export function DonateForm() {
   const [fields, setFields] = useState<Fields>({
     frequency: "once",
-    amount: "50",
+    amount: "5",
     name: "",
     email: "",
     phone: "",
