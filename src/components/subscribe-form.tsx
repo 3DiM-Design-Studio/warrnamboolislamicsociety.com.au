@@ -1,17 +1,20 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function SubscribeForm() {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "already" | "error">(
+  const router = useRouter();
+  const [status, setStatus] = useState<"idle" | "sending" | "already" | "error">(
     "idle",
   );
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("sending");
-    const form = new FormData(e.currentTarget);
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
     const email = form.get("email");
     const website = form.get("website");
     try {
@@ -21,19 +24,18 @@ export function SubscribeForm() {
         body: JSON.stringify({ email, website }),
       });
       const body = await res.json().catch(() => null);
-      setStatus(!res.ok ? "error" : body?.already ? "already" : "sent");
+      if (res.ok && !body?.already) {
+        // A new subscriber gets the thank-you page. The button stays on "sending" while it opens.
+        formEl.reset();
+        router.push("/newsletter/thank-you");
+        return;
+      }
+      setStatus(!res.ok ? "error" : "already");
     } catch {
       setStatus("error");
     }
   }
 
-  if (status === "sent") {
-    return (
-      <p className="font-medium">
-        Thank you. We will keep you posted, InshaAllah.
-      </p>
-    );
-  }
   if (status === "already") {
     return (
       <p className="font-medium">

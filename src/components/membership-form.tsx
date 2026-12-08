@@ -48,7 +48,7 @@ function Card({
   const [step, setStep] = useState(0);
 
   const value = Number(fields.amount) || 0;
-  const valid = Number.isInteger(value) && value >= 2 && value <= 10000;
+  const valid = Number.isInteger(value) && value >= 5 && value <= 10000;
 
   useEffect(() => {
     if (elements && valid) elements.update({ amount: value * 100 });
@@ -148,7 +148,7 @@ function Card({
     },
     {
       title: "Choose your contribution",
-      sub: "You choose the amount. This is a one-off payment.",
+      sub: "You choose the amount, from $5. This is a one-off payment.",
     },
     {
       title: "Complete your payment",
@@ -401,12 +401,17 @@ function Card({
                 ))}
               </div>
               <p className="mt-3 text-sm text-muted">
-                You choose the amount. This is a one-off payment of{" "}
+                You choose the amount, from $5. This is a one-off payment of{" "}
                 <strong className="text-brand-dark">
                   ${valid ? value : 0} AUD
                 </strong>
                 .
               </p>
+              {fields.amount !== "" && !valid && (
+                <p role="alert" className="mt-2 text-sm font-medium text-danger">
+                  The smallest contribution is $5.
+                </p>
+              )}
             </div>
           )}
 
@@ -452,7 +457,7 @@ function Card({
 
 export function MembershipForm() {
   const [fields, setFields] = useState<Fields>({
-    amount: "50",
+    amount: "5",
     firstName: "",
     lastName: "",
     phone: "",
@@ -474,7 +479,7 @@ export function MembershipForm() {
         stripe={stripePromise}
         options={{
           mode: "payment",
-          amount: Math.max(value, 2) * 100,
+          amount: Math.max(value, 5) * 100,
           currency: "aud",
           appearance: {
             theme: "stripe",
