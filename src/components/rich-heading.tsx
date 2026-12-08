@@ -42,7 +42,7 @@ export function RichHeading({
             key={i}
             className={
               marked.has(i)
-                ? "rounded-md bg-[#c9f26b] box-decoration-clone px-1"
+                ? "rounded-md bg-accent box-decoration-clone px-1"
                 : ""
             }
           >

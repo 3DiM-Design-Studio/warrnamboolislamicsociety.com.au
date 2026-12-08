@@ -45,15 +45,18 @@ export function SubscribeForm() {
 
   return (
     <form onSubmit={onSubmit}>
+      <label htmlFor="newsletter-email" className="mb-1 block text-sm font-medium text-brand-dark/80">
+        Your email address
+      </label>
       <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-      <div className="flex items-center border-b border-brand-dark/40 pb-2">
+      <div className="flex items-center border-b border-brand-dark/40 pb-2 focus-within:border-brand-dark focus-within:shadow-[0_2px_0_0_var(--brand-dark)]">
         <input
+          id="newsletter-email"
           name="email"
           type="email"
           required
-          aria-label="Your email address"
           autoComplete="email"
-          placeholder="Email address"
+          placeholder="name@example.com"
           className="w-full bg-transparent py-3 text-base outline-none placeholder:text-brand-dark/50"
         />
         <button

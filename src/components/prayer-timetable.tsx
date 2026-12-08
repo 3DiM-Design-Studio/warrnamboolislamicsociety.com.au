@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { PrayerSkeleton } from "@/components/skeletons";
 import { DatePicker } from "@/components/date-picker";
-import { hijriDate } from "@/lib/hijri";
+import { PrayerToday } from "@/components/prayer-today";
 import type { TodayIqamah } from "@/lib/content";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -118,45 +118,7 @@ export function PrayerTimetable({ iqamah }: { iqamah?: TodayIqamah | null }) {
 
   return (
     <div className="space-y-10">
-      {todayRow && (
-        <section className="rounded-2xl bg-card p-6">
-          <p className="text-sm text-muted">
-            Today,{" "}
-            {now.toLocaleDateString("en-AU", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-            {hijriDate(now) && (
-              <>
-                {" "}
-                &middot; <span className="font-medium text-brand-dark">{hijriDate(now)}</span>
-              </>
-            )}
-          </p>
-          {iqamah?.taraweeh && (
-            <p className="mt-1 text-sm font-medium">
-              Taraweeh tonight at {iqamah.taraweeh}
-            </p>
-          )}
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {PRAYERS.map(({ key, label }) => (
-              <div key={key} className="rounded-xl bg-background p-4">
-                <p className="text-[13px] uppercase tracking-widest text-muted">
-                  {label}
-                </p>
-                <p className="mt-1 text-xl font-bold">{todayRow[key]}</p>
-                {iqamah && key !== "sunrise" && (
-                  <p className="mt-1 text-[13px] text-muted">
-                    Iqamah {iqamah.times[key]}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {todayRow && <PrayerToday now={now} row={todayRow} iqamah={iqamah} />}
 
       <section>
         <div className="flex flex-wrap items-center gap-3">
@@ -253,7 +215,7 @@ export function PrayerTimetable({ iqamah }: { iqamah?: TodayIqamah | null }) {
               {dates.map((d) => (
                 <div
                   key={d.toISOString()}
-                  className={`border-l border-border px-3 py-3 text-sm font-semibold ${sameDay(d, now) ? "bg-[#c9f26b]/40" : ""}`}
+                  className={`border-l border-border px-3 py-3 text-sm font-semibold ${sameDay(d, now) ? "bg-accent/40" : ""}`}
                 >
                   {d.toLocaleDateString("en-AU", { weekday: "long" })}{" "}
                   {d.getDate()}

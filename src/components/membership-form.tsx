@@ -215,7 +215,7 @@ function Card({
                         active
                           ? "bg-brand-gradient text-brand-dark"
                           : done
-                            ? "border-2 border-[#0f8a63] bg-white text-[#0c7a56]"
+                            ? "border-2 border-leaf bg-white text-leaf-text"
                             : "bg-background text-muted"
                       }`}
                     >
@@ -229,7 +229,7 @@ function Card({
                   </button>
                   {i < steps.length - 1 && (
                     <span
-                      className={`h-0.5 w-5 rounded ${done ? "bg-[#0f8a63]" : "bg-border"}`}
+                      className={`h-0.5 w-5 rounded ${done ? "bg-leaf" : "bg-border"}`}
                       aria-hidden
                     />
                   )}
@@ -373,7 +373,7 @@ function Card({
 
           {step === 2 && (
             <div>
-              <label className="flex items-center gap-2 rounded-xl bg-background px-5 py-4">
+              <label className="flex items-center gap-2 rounded-xl bg-background px-5 py-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-dark">
                 <span className="text-3xl font-bold">$</span>
                 <input
                   inputMode="numeric"
@@ -384,7 +384,7 @@ function Card({
                   aria-label="Membership contribution in Australian dollars"
                   className="w-full bg-transparent text-3xl font-bold outline-none"
                 />
-                <span className="font-bold text-[#0c7a56]">AUD</span>
+                <span className="font-bold text-leaf-text">AUD</span>
               </label>
               <div className="mt-3 flex flex-wrap gap-2">
                 {adds.map((a) => (

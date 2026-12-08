@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Download } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { WhatsAppIcon } from "@/components/social-links";
@@ -57,8 +58,8 @@ export function MembershipThanks({ whatsapp }: { whatsapp?: string }) {
       back={back}
     >
       <div className={`relative mx-auto aspect-square w-full max-w-xs overflow-hidden rounded-2xl ${loaded ? "" : "skeleton"}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
+          unoptimized
           src={badge}
           onLoad={() => setLoaded(true)}
           alt={`${name || "New member"} is officially a member of Warrnambool Islamic Society`}

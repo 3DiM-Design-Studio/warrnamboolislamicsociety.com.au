@@ -99,14 +99,14 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             );
           case "tip":
             return (
-              <p key={i} className="rounded-xl bg-[#dcf1e8] px-4 py-3 text-[14.5px] leading-relaxed text-[#0f4f3a]">
+              <p key={i} className="rounded-xl bg-mint px-4 py-3 text-[14.5px] leading-relaxed text-forest-deep">
                 <b>Tip: </b>
                 {b.text}
               </p>
             );
           case "warn":
             return (
-              <p key={i} className="rounded-xl bg-[#f6edd6] px-4 py-3 text-[14.5px] leading-relaxed text-[#6b4d0c]">
+              <p key={i} className="rounded-xl bg-sand px-4 py-3 text-[14.5px] leading-relaxed text-sand-dark">
                 <b>Careful: </b>
                 {b.text}
               </p>
@@ -165,7 +165,7 @@ export function GuideBook({ initialTopic }: { initialTopic: string }) {
               type="button"
               aria-expanded={expanded}
               onClick={() => setOpenGroups((o) => (expanded ? o.filter((x) => x !== g.title) : [...o, g.title]))}
-              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] font-bold uppercase tracking-wide text-muted transition hover:bg-[#ecece5]"
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] font-bold uppercase tracking-wide text-muted transition hover:bg-sunken"
             >
               {g.title}
               <Icon name={expanded ? "up" : "down"} size={16} />
@@ -180,7 +180,7 @@ export function GuideBook({ initialTopic }: { initialTopic: string }) {
                         type="button"
                         onClick={() => open(t.slug)}
                         aria-current={active ? "page" : undefined}
-                        className={cx("w-full rounded-xl px-3 py-2 text-left text-[14.5px] font-medium transition", active ? "bg-brand-dark text-white" : "hover:bg-[#ecece5]")}
+                        className={cx("w-full rounded-xl px-3 py-2 text-left text-[14.5px] font-medium transition", active ? "bg-brand-dark text-white" : "hover:bg-sunken")}
                       >
                         {t.title}
                       </button>
@@ -225,7 +225,7 @@ export function GuideBook({ initialTopic }: { initialTopic: string }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search the guide, for example: reminder"
             aria-label="Search the guide"
-            className="w-full rounded-full border border-[#cfd1c7] bg-white py-3 pl-11 pr-4 text-[15px] outline-none transition focus:border-brand-dark"
+            className="w-full rounded-full border border-line-strong bg-white py-3 pl-11 pr-4 text-[15px] outline-none transition focus:border-brand-dark"
           />
         </div>
 
@@ -256,7 +256,7 @@ export function GuideBook({ initialTopic }: { initialTopic: string }) {
             {topic.parts.length > 1 && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {topic.parts.map((p, i) => (
-                  <button key={p.heading} type="button" onClick={() => open(topic.slug, i)} className="rounded-full border border-[#cfd1c7] bg-white px-3 py-1.5 text-[13px] font-semibold transition hover:border-brand-dark">
+                  <button key={p.heading} type="button" onClick={() => open(topic.slug, i)} className="inline-flex items-center rounded-full border border-line-strong bg-white px-3 py-1.5 text-[13px] font-semibold transition hover:border-brand-dark [@media(pointer:coarse)]:min-h-11">
                     {p.heading}
                   </button>
                 ))}

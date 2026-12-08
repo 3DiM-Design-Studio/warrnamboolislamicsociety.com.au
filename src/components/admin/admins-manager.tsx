@@ -66,9 +66,9 @@ export function AdminsManager({ admins, requests, me }: { admins: AdminRow[]; re
             <Row
               key={a.email}
               lead={
-                <span className="flex items-center gap-3.5">
+                <span className="flex min-w-0 items-center gap-3.5">
                   <Avatar name={a.email.split("@")[0]} round />
-                  <span>
+                  <span className="min-w-0 break-all">
                     {a.email} {a.email === me && <Badge>You</Badge>}
                   </span>
                 </span>
@@ -88,7 +88,7 @@ export function AdminsManager({ admins, requests, me }: { admins: AdminRow[]; re
             />
           ))}
         </List>
-        <div className="mt-5 rounded-xl bg-[#f6edd6] p-4 text-sm">
+        <div className="mt-5 rounded-xl bg-sand p-4 text-sm">
           <b>How new people join</b>
           <ul className="mt-1 list-disc space-y-1 pl-5">
             <li>You add their email here: they are emailed a link to choose a password straight away. No approval step.</li>

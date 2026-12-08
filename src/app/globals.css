@@ -10,6 +10,19 @@
   --muted: #5f655e;
   --card: #ffffff;
   --border: #e3e4dd;
+  /* status and surface colours, named once so components never hard-code them */
+  --danger: #b3261e;
+  --danger-soft: #fbe4e1;
+  --danger-dark: #8a1f17;
+  --forest: #0f6a4d;
+  --forest-deep: #0f4f3a;
+  --leaf: #0f8a63;
+  --leaf-text: #0c7a56;
+  --mint: #dcf1e8;
+  --line-strong: #cfd1c7;
+  --sunken: #ecece5;
+  --sand: #f6edd6;
+  --sand-dark: #6b4d0c;
 }
 
 @theme inline {
@@ -21,6 +34,18 @@
   --color-muted: var(--muted);
   --color-card: var(--card);
   --color-border: var(--border);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-dark: var(--danger-dark);
+  --color-forest: var(--forest);
+  --color-forest-deep: var(--forest-deep);
+  --color-leaf: var(--leaf);
+  --color-leaf-text: var(--leaf-text);
+  --color-mint: var(--mint);
+  --color-line-strong: var(--line-strong);
+  --color-sunken: var(--sunken);
+  --color-sand: var(--sand);
+  --color-sand-dark: var(--sand-dark);
   --font-sans: var(--font-libre-franklin), system-ui, sans-serif;
 }
 

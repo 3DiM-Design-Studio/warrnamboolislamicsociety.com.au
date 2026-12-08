@@ -26,7 +26,10 @@ export function ShareButtons({ title }: { title: string }) {
       box.select();
       try {
         document.execCommand("copy");
-      } catch {}
+      } catch (err) {
+        // Very old browsers refuse this too. The link is still selected, so it can be copied by hand.
+        console.debug("Could not copy the link", err);
+      }
       box.remove();
     }
     setCopied(true);

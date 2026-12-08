@@ -142,7 +142,7 @@ export function Header() {
                 key={n.href}
                 href={n.href}
                 aria-current={isCurrent(path, n.href) ? "page" : undefined}
-                className="rounded-2xl px-4 py-3.5 text-base font-medium hover:bg-background aria-[current=page]:bg-[#c9f26b]/50 aria-[current=page]:font-bold"
+                className="rounded-2xl px-4 py-3.5 text-base font-medium hover:bg-background aria-[current=page]:bg-accent/50 aria-[current=page]:font-bold"
               >
                 {n.label}
               </Link>

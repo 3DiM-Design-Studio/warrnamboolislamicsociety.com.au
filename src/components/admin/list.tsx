@@ -21,7 +21,7 @@ export function Avatar({ name, photo, round }: { name: string; photo?: string | 
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
   return (
     <span
-      className={cx("grid size-11 shrink-0 place-items-center overflow-hidden bg-[#dcf1e8] bg-cover bg-center text-[15px] font-bold text-[#0f6a4d]", round ? "rounded-full" : "rounded-xl")}
+      className={cx("grid size-11 shrink-0 place-items-center overflow-hidden bg-mint bg-cover bg-center text-[15px] font-bold text-forest", round ? "rounded-full" : "rounded-xl")}
       style={photo ? { backgroundImage: `url(${photo})` } : undefined}
     >
       {photo ? "" : initials}

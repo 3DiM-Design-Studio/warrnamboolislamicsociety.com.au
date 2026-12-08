@@ -50,22 +50,22 @@ async function NewsList({ searchParams }: { searchParams: PageProps<"/news">["se
   return (
     <div className="space-y-10">
       <form action="/news" method="get" role="search" className="flex flex-col gap-3 sm:flex-row">
-        <label htmlFor="news-search" className="sr-only">
-          Search news
-        </label>
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden />
+          <label htmlFor="news-search" className="mb-1.5 block text-sm font-medium">
+            Search news
+          </label>
+          <Search className="pointer-events-none absolute bottom-3.5 left-4 size-5 text-muted" aria-hidden />
           <input
             id="news-search"
             name="q"
             type="search"
             defaultValue={q}
             maxLength={80}
-            placeholder="Search news by title or words in the story"
+            placeholder="A title or a word"
             className="w-full rounded-full border-2 border-border bg-white py-3 pl-12 pr-4 outline-none focus:border-brand-dark"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 sm:items-end">
           <button type="submit" className="btn-primary flex-1 sm:flex-none">
             Search
           </button>

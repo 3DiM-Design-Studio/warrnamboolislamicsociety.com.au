@@ -29,7 +29,10 @@ function write(v: "yes" | "no" | "unset") {
   try {
     if (v === "unset") window.localStorage.removeItem(KEY);
     else window.localStorage.setItem(KEY, v);
-  } catch {}
+  } catch (err) {
+    // Private windows and blocked storage land here. The choice then only lasts until the page closes.
+    console.debug("Could not remember the cookie choice", err);
+  }
   window.dispatchEvent(new Event(CHANGED));
 }
 

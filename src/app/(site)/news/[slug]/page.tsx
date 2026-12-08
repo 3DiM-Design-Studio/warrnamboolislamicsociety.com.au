@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -73,8 +74,7 @@ async function Post({ params }: { params: PageProps<"/news/[slug]">["params"] })
         Back to News
       </Link>
       {post.photo_url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.photo_url} alt={post.title} className="w-full rounded-2xl" />
+        <Image src={post.photo_url} alt={post.title} width={1200} height={800} sizes="(min-width: 1024px) 760px, 100vw" className="h-auto w-full rounded-2xl" />
       )}
       <div
         className="max-w-3xl space-y-4 text-lg [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"

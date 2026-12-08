@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { SectionHeading } from "@/components/section-heading";
 import { getHomeGallery } from "@/lib/content";
 import { albumLabel, photoLabel } from "@/lib/gallery";
@@ -28,8 +29,7 @@ export async function HomeGallery() {
         {photos.map((p, i) => (
           <li key={p.id} className={tileClass(photos.length, i)}>
             <Link href={`/gallery#p-${p.id}`} className="group relative block size-full overflow-hidden rounded-2xl bg-card" aria-label={`View photo: ${photoLabel(p)}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={i === 0 ? p.photo_url : p.thumb_url} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+              <Image src={i === 0 ? p.photo_url : p.thumb_url} alt="" fill sizes={i === 0 ? "(min-width: 1024px) 560px, 100vw" : "(min-width: 1024px) 280px, 50vw"} className="object-cover" />
               <span className="absolute inset-0 flex items-end bg-black/60 p-3.5 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                 <span className="grid gap-0.5">
                   <span className="line-clamp-4 text-sm font-semibold leading-snug">{p.caption || albumLabel(p.album)}</span>

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/admin/icons";
+import { Kpi } from "@/components/admin/overview-kpi";
 import { LoadError } from "@/components/admin/setup-notice";
 import { Badge, Card, CardHead } from "@/components/admin/ui";
 import { getAlertCounts } from "@/lib/alert-counts";
+import { MONTHS, ago, dayNumber, inMinutes, money, short } from "@/lib/overview-format";
 import { SECTIONS, type AlertSection } from "@/lib/alerts";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -24,34 +26,6 @@ import { timetableAzan } from "@/lib/timetable";
 import type { JumuahRow, PrayerSettingsRow, RamadanRow, SettingsRow } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Overview" };
-
-const inMinutes = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`);
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-// $4,280 for whole amounts, $12.50 when there are cents.
-const money = (cents: number) =>
-  new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(cents / 100);
-// Short labels above the chart bars: $950, $2.4k.
-const short = (cents: number) => {
-  const d = cents / 100;
-  return d >= 1000 ? `$${(d / 1000).toFixed(1).replace(/\.0$/, "")}k` : `$${Math.round(d)}`;
-};
-
-const dayNumber = (date: string) => Math.floor(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / 86400000);
-
-// "2 hours ago", "Yesterday", "3 days ago".
-function ago(timestamp: string): string {
-  const mins = Math.max(0, Math.round((Date.now() - new Date(timestamp).getTime()) / 60000));
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
-  const days = Math.round(hours / 24);
-  if (days === 1) return "Yesterday";
-  if (days < 14) return `${days} days ago`;
-  return new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", timeZone: "Australia/Melbourne" }).format(new Date(timestamp));
-}
 
 type Activity = { id: string; at: string; icon: IconName; text: string; href: string };
 
@@ -217,25 +191,11 @@ export default async function OverviewPage() {
     .slice(0, 6);
 
   // ---- Pieces of the page ----
-  const kpi = (href: string, icon: IconName, label: string, value: string, sub: string) => (
-    <Link href={href} className="group block min-w-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2">
-      <Card className="grid h-full gap-3 transition group-hover:border-brand-dark">
-        <div className="flex flex-col items-start gap-2 font-semibold sm:flex-row sm:items-center sm:gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#dcf1e8] text-[#0f6a4d]">
-            <Icon name={icon} />
-          </span>
-          {label}
-        </div>
-        <div className="truncate text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-3xl">{value}</div>
-        <div className="line-clamp-2 text-sm text-muted">{sub}</div>
-      </Card>
-    </Link>
-  );
-
+  const kpi = (href: string, icon: IconName, label: string, value: string, sub: string) => <Kpi href={href} icon={icon} label={label} value={value} sub={sub} />;
   // Alert bars: what is new since this admin last opened each page. Opening the page clears the bar.
   const plural = (n: number, one: string, many: string) => (n === 1 ? one : many.replace("{n}", String(n)));
-  const green = "border-[#0f8a63] bg-[#dcf1e8] text-[#0f6a4d]";
-  const gold = "border-[#c9a227] bg-[#f6edd6] text-[#6b4d0c]";
+  const green = "border-leaf bg-mint text-forest";
+  const gold = "border-[#c9a227] bg-sand text-sand-dark";
   const bars: { section: AlertSection; icon: IconName; title: string; sub: string; button: string; className: string }[] = [
     { section: "messages" as const, icon: "messages" as const, title: plural(alerts.messages, "You have 1 new message", "You have {n} new messages"), sub: "From the website’s Contact page", button: "Read now", className: green },
     { section: "admins" as const, icon: "admins" as const, title: plural(alerts.admins, "1 person asked to become an admin", "{n} people asked to become admins"), sub: "Waiting for you to approve or deny", button: "Review now", className: gold },
@@ -244,7 +204,7 @@ export default async function OverviewPage() {
   ].filter((b) => alerts[b.section] > 0);
 
   const chartSummary = monthKeys.map((m) => `${m.label} ${money(perMonth.get(m.key)!.cents)}`).join(", ");
-  const smallButton = "shrink-0 rounded-full border border-[#cfd1c7] bg-white px-3.5 py-1.5 text-[13px] font-semibold hover:border-brand-dark";
+  const smallButton = "inline-flex shrink-0 items-center rounded-full border border-line-strong bg-white px-3.5 py-1.5 text-[13px] font-semibold hover:border-brand-dark [@media(pointer:coarse)]:min-h-11";
 
   return (
     <>
@@ -278,7 +238,7 @@ export default async function OverviewPage() {
               {activity.map((a) => (
                 <li key={a.id} className="min-w-0 border-t border-border first:border-0">
                   <Link href={a.href} className="flex min-w-0 items-center gap-3 rounded-lg py-2.5 hover:bg-background">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#dcf1e8] text-[#0f6a4d]">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-mint text-forest">
                       <Icon name={a.icon} size={16} />
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.text}</span>
@@ -366,7 +326,7 @@ export default async function OverviewPage() {
                           {short(v.cents)}
                         </span>
                       )}
-                      <div className="absolute inset-x-0 bottom-0 rounded-t-lg rounded-b-sm bg-linear-to-b from-[#c9f26b] to-[#00bf2e]" style={{ height: `${pct}%` }} />
+                      <div className="absolute inset-x-0 bottom-0 rounded-t-lg rounded-b-sm bg-linear-to-b from-accent to-[#00bf2e]" style={{ height: `${pct}%` }} />
                       <span className="absolute inset-x-0 -bottom-6 text-center text-xs text-muted">{m.label}</span>
                     </div>
                   );

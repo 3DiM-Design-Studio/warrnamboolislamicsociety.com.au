@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { Button, Field, inputClass, useToast } from "@/components/admin/ui";
@@ -51,8 +52,7 @@ export function PhotoField({ name = "photo_url", defaultValue = "", label = "Pho
     <Field label={label}>
       <input type="hidden" name={name} value={url} />
       {url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" className="h-28 w-auto max-w-full rounded-xl border border-border object-cover" />
+        <Image unoptimized src={url} alt="" width={160} height={112} className="h-28 w-auto max-w-full rounded-xl border border-border object-cover" />
       )}
       <div className="flex flex-wrap items-center gap-2">
         <input ref={input} type="file" accept="image/*" disabled={busy} onChange={(e) => onPick(e.target.files?.[0])} className={inputClass + " cursor-pointer text-sm"} />

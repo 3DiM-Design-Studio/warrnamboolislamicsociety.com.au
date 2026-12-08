@@ -27,7 +27,7 @@ export function RichEditor({ name, defaultValue, error }: { name: string; defaul
     editorProps: {
       attributes: {
         class:
-          "min-h-40 rounded-xl border border-[#cfd1c7] bg-white px-3.5 py-3 text-[15px] leading-relaxed outline-none focus:border-[#0f8a63] focus:ring-4 focus:ring-[#dcf1e8] [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5",
+          "min-h-40 rounded-xl border border-line-strong bg-white px-3.5 py-3 text-[15px] leading-relaxed outline-none focus:border-leaf focus:ring-4 focus:ring-mint [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5",
         "aria-label": "Post text",
       },
     },
@@ -62,7 +62,7 @@ export function RichEditor({ name, defaultValue, error }: { name: string; defaul
       </div>
       <EditorContent editor={editor} />
       <input type="hidden" name={name} value={html} />
-      {error && <span className="text-[13px] text-[#b3261e]">{error}</span>}
+      {error && <span className="text-[13px] text-danger">{error}</span>}
     </div>
   );
 }

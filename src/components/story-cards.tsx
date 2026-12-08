@@ -1,4 +1,5 @@
 import { ArrowUpRight, CalendarDays, Clock, MapPin } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { LogoMark } from "@/components/logo-mark";
 import { eventDateText, eventPhase } from "@/lib/event-dates";
@@ -15,8 +16,7 @@ function Cover({ src, className = "" }: { src: string | null; className?: string
   return (
     <div className={`relative overflow-hidden bg-[#dff3cf] ${className}`}>
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+        <Image src={src} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
       ) : (
         <div className="absolute inset-0 grid place-items-center bg-linear-to-br from-[#dff3cf] to-[#cdeee3]">
           <LogoMark className="size-14 opacity-60" />

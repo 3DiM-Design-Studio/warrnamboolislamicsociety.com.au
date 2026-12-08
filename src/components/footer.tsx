@@ -23,7 +23,7 @@ export async function Footer() {
   const settings = await getSettings();
   return (
     <footer className="relative isolate mt-8 overflow-hidden">
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#f4f4f0] via-[#7fc79f] to-[#0b5d3b]">
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background via-[#7fc79f] to-[#0b5d3b]">
         <LazyWaves
           horizonColor="#0b5d3b"
           waveColor="#00bf2e"

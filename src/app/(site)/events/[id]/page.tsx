@@ -1,4 +1,5 @@
 import { ArrowLeft, CalendarDays, CalendarPlus, Clock, ExternalLink, MapPin, User, Users } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -64,12 +65,11 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
       />
       <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
         <div className="space-y-6">
-          {cancelled && <p className="rounded-2xl bg-[#fbe4e1] p-4 font-semibold text-[#b3261e]">This event has been cancelled.</p>}
-          {!cancelled && phase === "past" && <p className="rounded-2xl bg-[#ecece5] p-4 font-semibold text-brand-dark">This event has finished. Take a look at our upcoming events for what is next.</p>}
-          {!cancelled && phase === "ongoing" && <p className="rounded-2xl bg-[#dcf1e8] p-4 font-semibold text-[#0f6a4d]">This event is on now.</p>}
+          {cancelled && <p className="rounded-2xl bg-danger-soft p-4 font-semibold text-danger">This event has been cancelled.</p>}
+          {!cancelled && phase === "past" && <p className="rounded-2xl bg-sunken p-4 font-semibold text-brand-dark">This event has finished. Take a look at our upcoming events for what is next.</p>}
+          {!cancelled && phase === "ongoing" && <p className="rounded-2xl bg-mint p-4 font-semibold text-forest">This event is on now.</p>}
           {event.photo_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={event.photo_url} alt={event.title} className="w-full rounded-2xl" />
+            <Image src={event.photo_url} alt={event.title} width={1200} height={800} sizes="(min-width: 1024px) 760px, 100vw" className="h-auto w-full rounded-2xl" />
           )}
           {event.description && <p className="whitespace-pre-line text-lg leading-relaxed">{event.description}</p>}
           {event.notes && (

@@ -21,7 +21,7 @@ export function LinkRequestForm() {
         {pending ? "Sending..." : "Email me a link"}
       </Button>
       <p className="text-center text-[13.5px]">
-        <Link href="/admin/login" className="font-semibold text-[#0f6a4d] underline-offset-2 hover:underline">
+        <Link href="/admin/login" className="font-semibold text-forest underline-offset-2 hover:underline">
           Back to sign in
         </Link>
       </p>

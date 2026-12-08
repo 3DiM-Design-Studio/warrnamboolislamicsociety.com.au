@@ -54,10 +54,10 @@ export function Button({ variant = "ghost", small, className, type = "button", .
       {...props}
       className={cx(
         "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition disabled:cursor-not-allowed disabled:opacity-40",
-        small ? "px-3.5 py-2.5 text-[13px] sm:py-1.5" : "px-5 py-2.5 text-sm",
+        small ? "px-3.5 py-2.5 text-[13px] sm:py-1.5 [@media(pointer:coarse)]:min-h-11" : "px-5 py-2.5 text-sm [@media(pointer:coarse)]:min-h-11",
         variant === "primary" && "bg-brand-gradient text-brand-dark hover:brightness-95",
-        variant === "ghost" && "border border-[#cfd1c7] bg-white hover:border-brand-dark",
-        variant === "danger" && "border border-[#cfd1c7] bg-white text-[#b3261e] hover:border-[#b3261e] hover:bg-[#fbe5e3]",
+        variant === "ghost" && "border border-line-strong bg-white hover:border-brand-dark",
+        variant === "danger" && "border border-line-strong bg-white text-danger hover:border-danger hover:bg-danger-soft",
         className,
       )}
     />
@@ -71,9 +71,9 @@ export function LinkButton({ variant = "ghost", small, className, ...props }: Co
       {...props}
       className={cx(
         "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition",
-        small ? "px-3.5 py-2.5 text-[13px] sm:py-1.5" : "px-5 py-2.5 text-sm",
+        small ? "px-3.5 py-2.5 text-[13px] sm:py-1.5 [@media(pointer:coarse)]:min-h-11" : "px-5 py-2.5 text-sm [@media(pointer:coarse)]:min-h-11",
         variant === "primary" && "bg-brand-gradient text-brand-dark hover:brightness-95",
-        variant === "ghost" && "border border-[#cfd1c7] bg-white hover:border-brand-dark",
+        variant === "ghost" && "border border-line-strong bg-white hover:border-brand-dark",
         className,
       )}
     />
@@ -85,10 +85,10 @@ export function Badge({ tone = "grey", children }: { tone?: "grey" | "green" | "
     <span
       className={cx(
         "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-        tone === "grey" && "bg-[#ecece5] text-muted",
-        tone === "green" && "bg-[#dcf1e8] text-[#0f6a4d]",
-        tone === "gold" && "bg-[#f6edd6] text-[#8a6410]",
-        tone === "red" && "bg-[#fbe4e1] text-[#b3261e]",
+        tone === "grey" && "bg-sunken text-muted",
+        tone === "green" && "bg-mint text-forest",
+        tone === "gold" && "bg-sand text-[#8a6410]",
+        tone === "red" && "bg-danger-soft text-danger",
       )}
     >
       {children}
@@ -115,7 +115,7 @@ export function EmptyNote({ children }: { children: ReactNode }) {
 
 /* ---------- form fields ---------- */
 export const inputClass =
-  "w-full rounded-xl border border-[#cfd1c7] bg-white px-3.5 py-2.5 text-base outline-none focus:border-[#0f8a63] sm:text-[15px] focus:ring-4 focus:ring-[#dcf1e8]";
+  "w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-base outline-none focus:border-leaf sm:text-[15px] focus:ring-4 focus:ring-mint [@media(pointer:coarse)]:min-h-11";
 
 export function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
@@ -123,7 +123,7 @@ export function Field({ label, error, hint, children }: { label: string; error?:
       <span className="font-semibold">{label}</span>
       {children}
       {hint && !error && <span className="text-[13px] text-muted">{hint}</span>}
-      {error && <span className="text-[13px] text-[#b3261e]">{error}</span>}
+      {error && <span className="text-[13px] text-danger">{error}</span>}
     </label>
   );
 }
@@ -139,7 +139,7 @@ export function TextField({ label, error, hint, className, ...props }: Component
 export function Switch({ label, ...props }: ComponentProps<"input"> & { label: string }) {
   return (
     <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-      <input type="checkbox" {...props} className="size-[18px] accent-[#0f8a63]" />
+      <input type="checkbox" {...props} className="size-[18px] accent-leaf" />
       {label}
     </label>
   );
@@ -182,7 +182,7 @@ export function ModalActions({ onCancel, pending, okLabel = "Save", message }: {
   return (
     <div className="mt-2 grid gap-3">
       {message && (
-        <p role="alert" className="text-sm text-[#b3261e]">
+        <p role="alert" className="text-sm text-danger">
           {message}
         </p>
       )}

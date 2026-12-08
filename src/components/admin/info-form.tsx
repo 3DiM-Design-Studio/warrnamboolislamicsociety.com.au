@@ -19,7 +19,7 @@ export function InfoForm({ settings }: { settings: SettingsRow }) {
         <TextField label="Message at the top of the website" name="banner_text" defaultValue={settings.banner_text} error={e.banner_text} placeholder="For example: Eid prayer is at 8:30 AM" />
         <Switch label="Show this message" name="banner_on" defaultChecked={settings.banner_on} />
         {state && !state.ok && !state.errors && (
-          <p role="alert" className="text-sm text-[#b3261e]">
+          <p role="alert" className="text-sm text-danger">
             {state.message}
           </p>
         )}

@@ -20,7 +20,7 @@ export function SetPasswordForm({ email }: { email: string }) {
       <PasswordField label="New password" name="password" autoComplete="new-password" minLength={8} error={e.password} hint="At least 8 letters or numbers. A few words together is easy to remember." />
       <PasswordField label="Type it again" name="again" autoComplete="new-password" minLength={8} error={e.again} />
       {state && !state.ok && !state.errors && (
-        <p role="alert" className="text-sm text-[#b3261e]">
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
       )}
@@ -28,7 +28,7 @@ export function SetPasswordForm({ email }: { email: string }) {
         {pending ? "Saving..." : "Save password"}
       </Button>
       <p className="text-center text-[13.5px]">
-        <Link href="/admin" className="font-semibold text-[#0f6a4d] underline-offset-2 hover:underline">
+        <Link href="/admin" className="font-semibold text-forest underline-offset-2 hover:underline">
           Back to the admin
         </Link>
       </p>

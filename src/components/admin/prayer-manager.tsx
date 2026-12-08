@@ -64,7 +64,7 @@ export function PrayerManager({ settings, ramadan, seasons, today, azan }: { set
                             ) : (
                               <input aria-label={`${label} time`} type="time" value={r.time} onChange={(e) => setRule(key, { time: e.target.value })} className={inputClass + " w-36"} />
                             )}
-                            {errors[key] && <p className="mt-1 text-[13px] text-[#b3261e]">{errors[key]}</p>}
+                            {errors[key] && <p className="mt-1 text-[13px] text-danger">{errors[key]}</p>}
                           </td>
                         </tr>
                       );
@@ -76,7 +76,7 @@ export function PrayerManager({ settings, ramadan, seasons, today, azan }: { set
               <Switch label="Show Iqamah times on the website" name="show_on_site" defaultChecked={settings.show_on_site} />
               <p className="-mt-2 text-[13px] text-muted">Keep this off until the committee has checked the times in the preview. Minutes after Azan are rounded up to the next 5 minutes.</p>
               {state && !state.ok && !state.errors && (
-                <p role="alert" className="text-sm text-[#b3261e]">
+                <p role="alert" className="text-sm text-danger">
                   {state.message}
                 </p>
               )}

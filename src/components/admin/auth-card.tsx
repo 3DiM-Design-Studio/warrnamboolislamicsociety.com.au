@@ -30,7 +30,7 @@ export function AuthPage({ children }: { children: ReactNode }) {
 /** A short message above a form: green for good news, red for a problem. */
 export function Notice({ tone, children }: { tone: "good" | "bad"; children: ReactNode }) {
   return (
-    <p role={tone === "bad" ? "alert" : "status"} className={`rounded-xl px-3.5 py-2.5 text-sm leading-snug ${tone === "good" ? "bg-[#dcf1e8] text-[#0f4f3a]" : "bg-[#fbe4e1] text-[#8a1f17]"}`}>
+    <p role={tone === "bad" ? "alert" : "status"} className={`rounded-xl px-3.5 py-2.5 text-sm leading-snug ${tone === "good" ? "bg-mint text-forest-deep" : "bg-danger-soft text-danger-dark"}`}>
       {children}
     </p>
   );

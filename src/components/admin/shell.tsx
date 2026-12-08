@@ -145,7 +145,7 @@ export function AdminShell({ email, alerts = NO_ALERTS, children }: { email: str
             <button
               aria-label="Open menu"
               onClick={() => setOpen(true)}
-              className="grid size-11 place-items-center rounded-full border border-[#cfd1c7] bg-white lg:hidden"
+              className="grid size-11 place-items-center rounded-full border border-line-strong bg-white lg:hidden"
             >
               <Icon name="menu" />
             </button>

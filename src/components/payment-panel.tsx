@@ -16,7 +16,7 @@ export function PaymentPanel() {
   const animated = useSyncExternalStore(noSubscribe, hasMouse, () => false);
   return (
     <div className="relative isolate overflow-hidden bg-white p-6 sm:p-8 md:order-first md:rounded-tl-2xl">
-      {!animated && <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-[#c9f26b]/20 via-white to-white" />}
+      {!animated && <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-accent/20 via-white to-white" />}
       {animated && (
       <div className="absolute inset-0 -z-10 opacity-50">
         <MicroSlats
@@ -63,7 +63,7 @@ export function PaymentFields({ heading = true }: { heading?: boolean }) {
     <>
       {heading && (
         <p className="flex items-center gap-2 font-bold">
-          <CreditCard className="size-5 text-[#0c7a56]" aria-hidden />
+          <CreditCard className="size-5 text-leaf-text" aria-hidden />
           Payment
         </p>
       )}

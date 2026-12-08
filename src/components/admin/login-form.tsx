@@ -18,7 +18,7 @@ export function LoginForm({ notice }: { notice?: { tone: "good" | "bad"; text: s
       <TextField label="Email" name="email" type="email" autoComplete="username" required />
       <PasswordField label="Password" name="password" autoComplete="current-password" />
       {state && !state.ok && (
-        <p role="alert" className="text-sm text-[#b3261e]">
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
       )}
@@ -26,10 +26,10 @@ export function LoginForm({ notice }: { notice?: { tone: "good" | "bad"; text: s
         {pending ? "Signing in..." : "Sign in"}
       </Button>
       <div className="grid gap-1.5 text-center text-[13.5px]">
-        <Link href="/admin/forgot" className="font-semibold text-[#0f6a4d] underline-offset-2 hover:underline">
+        <Link href="/admin/forgot" className="font-semibold text-forest underline-offset-2 hover:underline">
           Forgot your password?
         </Link>
-        <Link href="/admin/first-time" className="font-semibold text-[#0f6a4d] underline-offset-2 hover:underline">
+        <Link href="/admin/first-time" className="font-semibold text-forest underline-offset-2 hover:underline">
           First time here? Set up your login
         </Link>
       </div>

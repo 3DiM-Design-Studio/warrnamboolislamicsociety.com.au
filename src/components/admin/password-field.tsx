@@ -24,7 +24,7 @@ export function PasswordField({ label, name, error, hint, autoComplete, minLengt
         </button>
       </div>
       {hint && !error && <span className="text-[13px] text-muted">{hint}</span>}
-      {error && <span className="text-[13px] text-[#b3261e]">{error}</span>}
+      {error && <span className="text-[13px] text-danger">{error}</span>}
     </div>
   );
 }

@@ -163,13 +163,13 @@ function List() {
             <div key={t} className="flex items-center justify-between border-t border-border" style={{ marginTop: i === 0 ? cq(2.2) : 0, padding: `${cq(1.5)} 0` }}>
               <span className="flex items-center" style={{ gap: cq(1.2), ...text(1.5) }}>
                 <b>{t}</b>
-                <span className={"rounded-full font-semibold " + (b === "Draft" ? "bg-[#ecece5] text-muted" : "bg-[#dcf1e8] text-[#0f6a4d]")} style={{ ...text(1.1), padding: `${cq(0.4)} ${cq(1.2)}` }}>
+                <span className={"rounded-full font-semibold " + (b === "Draft" ? "bg-sunken text-muted" : "bg-mint text-forest")} style={{ ...text(1.1), padding: `${cq(0.4)} ${cq(1.2)}` }}>
                   {b}
                 </span>
               </span>
               <span className="flex" style={{ gap: cq(1), ...text(1.3) }}>
                 <span className="rounded-full border border-border bg-white" style={{ padding: `${cq(0.8)} ${cq(1.8)}` }}>Edit</span>
-                <span className="rounded-full border border-border bg-white text-[#b3261e]" style={{ padding: `${cq(0.8)} ${cq(1.8)}` }}>Delete</span>
+                <span className="rounded-full border border-border bg-white text-danger" style={{ padding: `${cq(0.8)} ${cq(1.8)}` }}>Delete</span>
               </span>
             </div>
           ))}

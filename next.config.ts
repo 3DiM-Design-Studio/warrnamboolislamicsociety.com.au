@@ -20,7 +20,19 @@ const csp = [
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
+// The photo storage address, so Next.js may resize and compress those pictures for each screen.
+const photoHost = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
+  } catch {
+    return "*.supabase.co";
+  }
+})();
+
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: photoHost, pathname: "/storage/v1/object/public/**" }],
+  },
   /* config options here */
   cacheComponents: true,
   // Old WordPress addresses, so links on Google and in people's bookmarks still reach the right page.

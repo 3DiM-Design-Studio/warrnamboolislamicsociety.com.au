@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useLenis } from "lenis/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -114,14 +115,12 @@ export function GalleryGrid({ photos }: { photos: PublicPhoto[] }) {
               }}
               className="group relative block w-full overflow-hidden rounded-2xl bg-card text-left"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={p.thumb_url}
                 alt=""
                 width={p.width ?? 640}
                 height={p.height ?? 480}
-                loading="lazy"
-                decoding="async"
+                sizes="(min-width: 1024px) 270px, (min-width: 640px) 33vw, 50vw"
                 className="h-auto w-full"
                 style={p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined}
               />
@@ -161,8 +160,7 @@ export function GalleryGrid({ photos }: { photos: PublicPhoto[] }) {
                 <ChevronLeft className="size-6" aria-hidden />
               </button>
             )}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img key={photo.id} src={photo.photo_url} alt={photoLabel(photo)} className="max-h-full max-w-full rounded-lg object-contain" />
+            <Image key={photo.id} src={photo.photo_url} alt={photoLabel(photo)} width={photo.width ?? 1600} height={photo.height ?? 1200} sizes="100vw" className="max-h-full w-auto max-w-full rounded-lg object-contain" />
             {pool.length > 1 && (
               <button type="button" onClick={() => go(1)} aria-label="Next photo" className="absolute right-2 z-10 grid size-11 place-items-center rounded-full bg-white/15 hover:bg-white/25 sm:right-4">
                 <ChevronRight className="size-6" aria-hidden />

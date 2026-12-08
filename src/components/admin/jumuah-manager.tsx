@@ -63,7 +63,7 @@ export function JumuahSeasons({ seasons, today }: { seasons: JumuahRow[]; today:
         )}
         <p className="mt-4 text-[13px] text-muted">Seasons repeat every year. The website switches by itself when a new season starts.</p>
         {!cov.ok && (
-          <div role="alert" className="mt-4 rounded-xl bg-[#fbe5e3] p-4 text-sm">
+          <div role="alert" className="mt-4 rounded-xl bg-danger-soft p-4 text-sm">
             {cov.gaps.length > 0 && <p>No Jumu’ah time on: {cov.gaps.join(", ")}.</p>}
             {cov.overlaps.length > 0 && <p>Two seasons overlap on: {cov.overlaps.join(", ")}.</p>}
             <p className="mt-1">Please change the dates so each day has exactly one season.</p>

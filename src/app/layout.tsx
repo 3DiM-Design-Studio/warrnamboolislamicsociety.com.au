@@ -17,24 +17,28 @@ import "./globals.css";
 const libreFranklin = Libre_Franklin({
   variable: "--font-libre-franklin",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const arabic = Tajawal({
   variable: "--font-arabic",
   subsets: ["arabic"],
   weight: ["400", "500", "700"],
+  display: "swap",
 });
 const urdu = Noto_Nastaliq_Urdu({
   variable: "--font-urdu",
   subsets: ["arabic"],
+  display: "swap",
 });
 const devanagari = Noto_Sans_Devanagari({
   variable: "--font-devanagari",
   subsets: ["devanagari"],
   // Only needed for one rotating greeting, so it is not loaded up front.
   preload: false,
+  display: "swap",
 });
-const tamil = Noto_Sans_Tamil({ variable: "--font-tamil", subsets: ["tamil"], preload: false });
+const tamil = Noto_Sans_Tamil({ variable: "--font-tamil", subsets: ["tamil"], preload: false, display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

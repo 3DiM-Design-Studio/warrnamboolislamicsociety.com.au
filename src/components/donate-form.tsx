@@ -45,9 +45,9 @@ function Card({
 
   const { frequency, name, email, phone, anonymous, receipt, dedicate, dedication } = fields;
   const value = Number(fields.amount) || 0;
-  const valid = Number.isInteger(value) && value >= 1 && value <= 10000;
+  const valid = Number.isInteger(value) && value >= 5 && value <= 10000;
   // Say plainly what is wrong with the amount, right under the box, instead of only greying out the button.
-  const amountError = valid ? "" : value > 10000 ? "The most we can take online is $10,000. For a larger gift, please contact the committee." : "The smallest donation is $1.";
+  const amountError = valid ? "" : value > 10000 ? "The most we can take online is $10,000. For a larger gift, please contact the committee." : "The smallest donation is $5.";
 
   // Keep the card form's amount in step with the amount box.
   useEffect(() => {
@@ -154,7 +154,7 @@ function Card({
 
           <p className="mt-6 font-bold">Amount</p>
           <label
-            className={`mt-3 flex items-center gap-2 rounded-xl bg-background px-5 py-4 ${amountError ? "ring-2 ring-red-600" : ""}`}
+            className={`mt-3 flex items-center gap-2 rounded-xl bg-background px-5 py-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-dark ${amountError ? "ring-2 ring-red-600" : ""}`}
           >
             <span className="text-3xl font-bold">$</span>
             <input
@@ -168,7 +168,7 @@ function Card({
               aria-describedby={amountError ? "amount-error" : undefined}
               className="w-full bg-transparent text-3xl font-bold outline-none"
             />
-            <span className="font-bold text-[#0c7a56]">AUD</span>
+            <span className="font-bold text-leaf-text">AUD</span>
           </label>
           {amountError && (
             <p
@@ -259,7 +259,7 @@ function Card({
           ? "Processing..."
           : valid
             ? `Donate $${value}${frequency === "monthly" ? " every month" : ""}`
-            : "Enter $1 or more to donate"}
+            : "Enter $5 or more to donate"}
       </button>
     </form>
   );

@@ -109,7 +109,7 @@ export function DatePicker({
                 sameDay(d, value)
                   ? "bg-brand-gradient font-bold text-brand-dark"
                   : sameDay(d, today)
-                    ? "bg-[#c9f26b]/60 font-bold hover:bg-[#c9f26b]"
+                    ? "bg-accent/60 font-bold hover:bg-accent"
                     : "hover:bg-background"
               }`}
             >
