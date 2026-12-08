@@ -119,16 +119,21 @@ function Card({
 
   const text = (
     key: "firstName" | "lastName" | "phone" | "email" | "spouse" | "address" | "suburb" | "postcode",
-    placeholder: string,
+    label: string,
     extra: { required?: boolean; type?: string; autoComplete?: string; inputMode?: "numeric"; maxLength?: number } = {},
   ) => (
-    <input
-      value={fields[key]}
-      onChange={(e) => set(key, e.target.value)}
-      placeholder={placeholder}
-      className={input}
-      {...extra}
-    />
+    <label className="block w-full">
+      <span className="mb-1 block text-sm font-medium">
+        {label}
+        {extra.required && (
+          <span aria-hidden className="text-muted">
+            {" "}
+            *
+          </span>
+        )}
+      </span>
+      <input value={fields[key]} onChange={(e) => set(key, e.target.value)} className={input} {...extra} />
+    </label>
   );
 
   const steps = ["About you", "Family", "Amount", "Payment"];
@@ -210,7 +215,7 @@ function Card({
                         active
                           ? "bg-brand-gradient text-brand-dark"
                           : done
-                            ? "border-2 border-[#0f8a63] bg-white text-[#0f8a63]"
+                            ? "border-2 border-[#0f8a63] bg-white text-[#0c7a56]"
                             : "bg-background text-muted"
                       }`}
                     >
@@ -286,7 +291,7 @@ function Card({
           {step === 1 && (
             <div className="space-y-3">
               {fields.showSpouse && (
-                <div className="flex items-center gap-2">
+                <div className="flex items-end gap-2">
                   {text("spouse", "Spouse")}
                   <button
                     type="button"
@@ -302,20 +307,22 @@ function Card({
                 </div>
               )}
               {fields.children.map((c, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <input
-                    value={c}
-                    onChange={(e) =>
-                      set(
-                        "children",
-                        fields.children.map((v, j) =>
-                          j === i ? e.target.value : v,
-                        ),
-                      )
-                    }
-                    placeholder={`Child ${i + 1}`}
-                    className={input}
-                  />
+                <div key={i} className="flex items-end gap-2">
+                  <label className="block w-full">
+                    <span className="mb-1 block text-sm font-medium">{`Child ${i + 1}`}</span>
+                    <input
+                      value={c}
+                      onChange={(e) =>
+                        set(
+                          "children",
+                          fields.children.map((v, j) =>
+                            j === i ? e.target.value : v,
+                          ),
+                        )
+                      }
+                      className={input}
+                    />
+                  </label>
                   <button
                     type="button"
                     onClick={() =>
@@ -377,7 +384,7 @@ function Card({
                   aria-label="Membership contribution in Australian dollars"
                   className="w-full bg-transparent text-3xl font-bold outline-none"
                 />
-                <span className="font-bold text-[#0f8a63]">AUD</span>
+                <span className="font-bold text-[#0c7a56]">AUD</span>
               </label>
               <div className="mt-3 flex flex-wrap gap-2">
                 {adds.map((a) => (

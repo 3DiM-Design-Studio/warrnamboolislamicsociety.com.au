@@ -1,7 +1,9 @@
 import type Stripe from "stripe";
 import { detailTable, emailLayout, heading, note } from "@/lib/email-template";
 import { sendMail } from "@/lib/mail";
+import { tooMany } from "@/lib/rate-limit";
 import { stripe } from "@/lib/stripe";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createAnonClient, hasSupabase } from "@/lib/supabase/anon";
 
 
@@ -11,9 +13,9 @@ async function recordMember(pi: Stripe.PaymentIntent) {
   if (!hasSupabase) return;
   const md = pi.metadata;
   try {
-    // Plain insert: visitors may add rows but not read them. A repeat of the same payment hits the
+    // Saved with the server's own key (visitors cannot add members themselves). A repeat of the same payment hits the
     // unique payment_intent column (code 23505) and is simply ignored.
-    const { error } = await createAnonClient()
+    const { error } = await (createAdminClient() ?? createAnonClient())
       .from("members")
       .insert({
         first_name: md.first_name ?? "",
@@ -40,6 +42,7 @@ async function recordMember(pi: Stripe.PaymentIntent) {
 // Called from the thank-you page. Confirms the payment really succeeded, then emails the
 // society the member's details once (the payment is marked so a refresh doesn't resend).
 export async function POST(req: Request) {
+  if (tooMany(req, "membership-confirm", 40)) return Response.json({ error: "Too many tries. Please wait a few minutes." }, { status: 429 });
   const { paymentIntent } = await req.json();
   if (typeof paymentIntent !== "string" || !paymentIntent.startsWith("pi_")) {
     return Response.json({ error: "Invalid payment." }, { status: 400 });

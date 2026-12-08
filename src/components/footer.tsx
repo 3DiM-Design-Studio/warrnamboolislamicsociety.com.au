@@ -23,7 +23,7 @@ export async function Footer() {
   const settings = await getSettings();
   return (
     <footer className="relative isolate mt-8 overflow-hidden">
-      <div className="absolute inset-0 -z-10">
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#f4f4f0] via-[#7fc79f] to-[#0b5d3b]">
         <LazyWaves
           horizonColor="#0b5d3b"
           waveColor="#00bf2e"
@@ -125,11 +125,11 @@ export async function Footer() {
               </Link>
               <p className="mt-4 flex flex-col items-start">
                 {support.map((n) => (
-                  <NavLink key={n.href} href={n.href} className="link-fx py-3 lg:py-1">
+                  <NavLink key={n.href} href={n.href} className="link-fx py-3 lg:py-1.5">
                     {n.label}
                   </NavLink>
                 ))}
-                <CookieSettingsButton className="link-fx py-3 text-left lg:py-1" />
+                <CookieSettingsButton className="link-fx py-3 text-left lg:py-1.5" />
               </p>
             </div>
 
@@ -138,7 +138,7 @@ export async function Footer() {
                 <p className="font-bold">Menu</p>
                 <p className="mt-3 flex flex-col items-start">
                   {nav.map((n) => (
-                    <NavLink key={n.href} href={n.href} className="link-fx py-3 lg:py-1">
+                    <NavLink key={n.href} href={n.href} className="link-fx py-3 lg:py-1.5">
                       {n.label}
                     </NavLink>
                   ))}

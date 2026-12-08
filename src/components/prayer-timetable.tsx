@@ -237,6 +237,9 @@ export function PrayerTimetable({ iqamah }: { iqamah?: TodayIqamah | null }) {
         <div
           ref={scroller}
           data-lenis-prevent
+          tabIndex={0}
+          role="region"
+          aria-label="Prayer times calendar. Use the arrow keys to scroll."
           className="mt-4 max-h-[40rem] overflow-auto rounded-2xl border border-border bg-white"
         >
           <div className={view === "week" ? "min-w-[46rem]" : ""}>

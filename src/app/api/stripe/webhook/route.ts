@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createAnonClient, hasSupabase } from "@/lib/supabase/anon";
 import { receiptNumber, sendDonationReceipt } from "@/lib/receipt-email";
 
@@ -12,7 +13,8 @@ async function record(
   payment: { amount: number; created: number; payment_intent?: string; invoice_id?: string; subscription_id?: string },
 ) {
   if (md?.kind !== "donation" || payment.amount <= 0) return;
-  const { error } = await createAnonClient()
+  // Saved with the server's own key, after the payment has been checked by Stripe's signature.
+  const { error } = await (createAdminClient() ?? createAnonClient())
     .from("donations")
     .insert({
       donor_name: md.donor_name ?? "",

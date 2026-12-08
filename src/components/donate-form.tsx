@@ -168,7 +168,7 @@ function Card({
               aria-describedby={amountError ? "amount-error" : undefined}
               className="w-full bg-transparent text-3xl font-bold outline-none"
             />
-            <span className="font-bold text-[#0f8a63]">AUD</span>
+            <span className="font-bold text-[#0c7a56]">AUD</span>
           </label>
           {amountError && (
             <p
@@ -195,33 +195,19 @@ function Card({
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <input
-              value={name}
-              onChange={(e) => set("name", e.target.value)}
-              required
-              placeholder="Full name"
-              autoComplete="name"
-              className={input}
-            />
-            <input
-              value={email}
-              onChange={(e) => set("email", e.target.value)}
-              required
-              type="email"
-              placeholder="Email"
-              autoComplete="email"
-              className={input}
-            />
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium">Full name</span>
+              <input value={name} onChange={(e) => set("name", e.target.value)} required autoComplete="name" className={input} />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium">Email</span>
+              <input value={email} onChange={(e) => set("email", e.target.value)} required type="email" autoComplete="email" className={input} />
+            </label>
           </div>
-          <input
-            value={phone}
-            onChange={(e) => set("phone", e.target.value)}
-            type="tel"
-            maxLength={40}
-            placeholder="Phone number (optional)"
-            autoComplete="tel"
-            className={`${input} mt-3`}
-          />
+          <label className="mt-3 block">
+            <span className="mb-1 block text-sm font-medium">Phone number (optional)</span>
+            <input value={phone} onChange={(e) => set("phone", e.target.value)} type="tel" maxLength={40} autoComplete="tel" className={input} />
+          </label>
 
           <label className="mt-4 flex items-center gap-3">
             <input
@@ -252,12 +238,10 @@ function Card({
             Dedicate this donation
           </label>
           {dedicate && (
-            <input
-              value={dedication}
-              onChange={(e) => set("dedication", e.target.value)}
-              placeholder="In honour or memory of..."
-              className={`${input} mt-3`}
-            />
+            <label className="mt-3 block">
+              <span className="mb-1 block text-sm font-medium">In honour or memory of</span>
+              <input value={dedication} onChange={(e) => set("dedication", e.target.value)} maxLength={200} className={input} />
+            </label>
           )}
         </div>
       </div>

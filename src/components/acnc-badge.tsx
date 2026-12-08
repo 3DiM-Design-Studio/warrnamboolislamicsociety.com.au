@@ -20,7 +20,7 @@ export function AcncBadge() {
           <span className="mt-0.5 line-clamp-2 text-muted sm:mt-1">
             Warrnambool Islamic Society is registered with the Australian Charities and Not-for-profits Commission.
           </span>
-          <span className="link-fx mt-1.5 inline-flex items-center gap-1.5 font-semibold text-[#0f8a63] sm:mt-2">
+          <span className="link-fx mt-1.5 inline-flex items-center gap-1.5 font-semibold text-[#0c7a56] sm:mt-2">
             See our certificate
             <ArrowRight className="size-4" aria-hidden />
           </span>

@@ -80,7 +80,7 @@ export function EventCard({ event, today }: { event: EventRow; today?: string })
   const phase = today ? eventPhase(event, today) : "upcoming";
   const past = phase === "past";
   return (
-    <Link href={`/events/${event.id}`} className={`group flex flex-col overflow-hidden rounded-2xl bg-card ${past ? "opacity-85" : ""}`}>
+    <Link href={`/events/${event.id}`} className={`group flex flex-col overflow-hidden rounded-2xl bg-card ${past ? "opacity-95" : ""}`}>
       <Cover src={event.photo_url} className={`aspect-[16/10] ${past ? "grayscale-[0.6]" : ""}`} />
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex flex-wrap items-center gap-2">

@@ -1,3 +1,4 @@
+import { tooMany } from "@/lib/rate-limit";
 import { stripe } from "@/lib/stripe";
 
 // Stripe subscription items need a product id, so keep one reusable product for monthly gifts.
@@ -20,6 +21,7 @@ async function getMonthlyProduct() {
 // Creates the payment (one-time) or subscription (monthly) and returns the client secret
 // the embedded card form uses to confirm it.
 export async function POST(req: Request) {
+  if (tooMany(req, "donate-intent", 12)) return Response.json({ error: "Too many tries. Please wait a few minutes and try again." }, { status: 429 });
   const { amount, frequency, name, email, phone, anonymous, receipt, dedication } =
     await req.json();
   const dollars = Number(amount);

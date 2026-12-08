@@ -42,6 +42,9 @@ export function ScrollRow({ children }: { children: React.ReactNode }) {
     <div>
       <div
         ref={ref}
+        tabIndex={0}
+        role="region"
+        aria-label="Scrollable list. Use the left and right arrow keys."
         className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:[mask-image:linear-gradient(to_right,black_82%,transparent)] [&::-webkit-scrollbar]:hidden"
       >
         {children}

@@ -69,31 +69,18 @@ export function ContactForm({ contact }: { contact: ContactDetails }) {
                   Tell us how we can help and we will reply by email.
                 </p>
                 <div className="space-y-3">
-                  <input
-                    name="name"
-                    required
-                    maxLength={120}
-                    placeholder="Name"
-                    autoComplete="name"
-                    className={input}
-                  />
-                  <input
-                    name="email"
-                    type="email"
-                    required
-                    maxLength={200}
-                    placeholder="Email"
-                    autoComplete="email"
-                    className={input}
-                  />
-                  <textarea
-                    name="message"
-                    required
-                    rows={6}
-                    maxLength={5000}
-                    placeholder="Message"
-                    className={`${input} resize-none`}
-                  />
+                  <label className="block">
+                    <span className="mb-1 block text-sm font-medium">Name</span>
+                    <input name="name" required maxLength={120} autoComplete="name" className={input} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-sm font-medium">Email</span>
+                    <input name="email" type="email" required maxLength={200} autoComplete="email" className={input} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-sm font-medium">Message</span>
+                    <textarea name="message" required rows={6} maxLength={5000} className={`${input} resize-none`} />
+                  </label>
                   {/* Spam trap: hidden from people, filled in by bots. */}
                   <input
                     name="website"

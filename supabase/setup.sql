@@ -384,20 +384,16 @@ create policy wis_posts_write on public.posts for all to authenticated using (pu
 create policy wis_events_read on public.events for select to anon, authenticated using (status = 'published' or public.is_admin());
 create policy wis_events_write on public.events for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
--- Members: visitors may only add a NEW request (they cannot read anyone's details)
-create policy wis_members_join on public.members for insert to anon, authenticated with check (status = 'new');
+-- Members: only the server adds them (after a payment is checked). Visitors cannot read or write this table directly.
 create policy wis_members_admin on public.members for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
--- Contact messages: visitors may only send a NEW message (they cannot read any); admins manage them
-create policy wis_contacts_send on public.contacts for insert to anon, authenticated with check (status = 'new');
+-- Contact messages: only the server saves them (the contact form's server code); admins manage them
 create policy wis_contacts_admin on public.contacts for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
--- Donations: the website may add one, only admins may see or change them
-create policy wis_donations_add on public.donations for insert to anon, authenticated with check (payment_intent is not null or subscription_id is not null);
+-- Donations: only the server adds them (from Stripe's signed message); only admins may see or change them
 create policy wis_donations_admin on public.donations for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
--- Newsletter sign-ups: anyone may add an address, only admins may see or change the list
-create policy wis_subscribers_join on public.subscribers for insert to anon, authenticated with check (status = 'subscribed');
+-- Newsletter sign-ups: addresses are added through the subscribe_email() function (no direct writes); only admins may see or change the list
 create policy wis_subscribers_admin on public.subscribers for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- ============ 4. Photo storage ============

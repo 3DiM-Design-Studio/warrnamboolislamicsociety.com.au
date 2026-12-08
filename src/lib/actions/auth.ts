@@ -1,10 +1,11 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { issueAccessLink } from "@/lib/access-link";
 import { mailConfigured } from "@/lib/mail";
+import { clientIp, hit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, str } from "@/lib/actions/helpers";
@@ -19,13 +20,20 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return fail("Please enter your email and password.");
 
+  // Slows down someone guessing passwords: a limit for the visitor's address and a tighter one for each account.
+  const ip = clientIp(await headers());
+  if (hit(`signin-ip:${ip}`, 20) || hit(`signin-account:${email}`, 8)) {
+    return fail("Too many sign-in tries. Please wait about ten minutes and try again.");
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     // Only a real wrong-login says "not right". Anything else (bad key, unconfirmed email, network) is shown as it is.
     if (error.code === "invalid_credentials") return fail("That email or password is not right.");
     if (error.code === "email_not_confirmed") return fail("Please open the email we sent you and press its link first.");
-    return fail(`Sign-in problem: ${error.message}`);
+    console.error("Sign-in problem", error.code ?? error.status);
+    return fail("We could not sign you in just now. Please try again in a few minutes.");
   }
 
   const { data: isAdmin } = await supabase.rpc("is_admin");
@@ -107,7 +115,7 @@ export async function requestResetLink(_prev: ActionState, fd: FormData): Promis
  */
 export async function requestAdminAccess(_prev: ActionState, fd: FormData): Promise<ActionState> {
   if (str(fd, "website")) return ok(JOINED); // a hidden box only a robot fills in
-  const name = str(fd, "name").trim().replace(/s+/g, " ");
+  const name = str(fd, "name").trim().replace(/\s+/g, " ");
   const email = str(fd, "email").trim().toLowerCase();
   if (name.length < 2 || name.length > 80) return fail("Please check the form.", { name: "Please enter your name." });
   if (!EMAIL.test(email) || email.length > 200) return fail("Please check the form.", { email: "Please enter a real email address." });

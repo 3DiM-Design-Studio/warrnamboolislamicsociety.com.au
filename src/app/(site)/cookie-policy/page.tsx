@@ -45,7 +45,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>These are needed for a basic service you asked for, so they are always on. They do not follow you around the internet.</p>
-        <div className="mt-3 overflow-x-auto rounded-2xl border border-border">
+        <div tabIndex={0} role="region" aria-label="Cookie table. Use the arrow keys to scroll." className="mt-3 overflow-x-auto rounded-2xl border border-border">
           <table className="w-full min-w-[34rem] border-collapse">
             <caption className="sr-only">Essential cookies and storage</caption>
             <thead className="bg-card">

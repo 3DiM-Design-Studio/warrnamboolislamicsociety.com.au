@@ -48,7 +48,7 @@ export default async function Donate() {
             </li>
           </ol>
         </nav>
-        <Link href="/" className="link-fx inline-block py-3 text-sm font-medium text-[#0f8a63]">
+        <Link href="/" className="link-fx inline-block py-3 text-sm font-medium text-[#0c7a56]">
           Cancel
         </Link>
       </div>
@@ -91,7 +91,7 @@ export default async function Donate() {
               Registered with the ACNC.{" "}
               <Link
                 href="/news/wis-registered-charity-acnc"
-                className="link-fx inline-flex items-center gap-1 font-semibold text-[#0f8a63]"
+                className="link-fx inline-flex items-center gap-1 font-semibold text-[#0c7a56]"
               >
                 Read more <ArrowRight className="size-3.5" aria-hidden />
               </Link>

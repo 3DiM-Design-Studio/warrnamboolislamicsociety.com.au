@@ -63,7 +63,7 @@ export function PaymentFields({ heading = true }: { heading?: boolean }) {
     <>
       {heading && (
         <p className="flex items-center gap-2 font-bold">
-          <CreditCard className="size-5 text-[#0f8a63]" aria-hidden />
+          <CreditCard className="size-5 text-[#0c7a56]" aria-hidden />
           Payment
         </p>
       )}

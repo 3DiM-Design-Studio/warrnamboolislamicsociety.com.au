@@ -1,6 +1,7 @@
 import { detailTable, emailLayout, esc as escHtml, heading, note } from "@/lib/email-template";
 import { sendMail } from "@/lib/mail";
 import { tooMany } from "@/lib/rate-limit";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createAnonClient, hasSupabase } from "@/lib/supabase/anon";
 
 const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -40,7 +41,8 @@ export async function POST(req: Request) {
   // Visitors may only add rows (never read them), so there is nothing to select back.
   // The day is set here in Melbourne time (the database's own clock is UTC, which can be a day behind).
   const submitted_date = new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Melbourne" }).format(new Date());
-  const { error } = await createAnonClient().from("contacts").insert({ name, email, message, status: "new", submitted_date });
+  // Written with the server's own key, so the public database role does not need permission to add rows.
+  const { error } = await (createAdminClient() ?? createAnonClient()).from("contacts").insert({ name, email, message, status: "new", submitted_date });
   if (error) {
     console.error("Could not save contact message", error.message);
     return Response.json({ error: "Sorry, we could not send your message. Please try again later." }, { status: 500 });

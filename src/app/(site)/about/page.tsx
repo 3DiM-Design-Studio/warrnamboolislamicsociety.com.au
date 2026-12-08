@@ -117,7 +117,7 @@ export default async function About() {
                   }}
                 >
                   {!p.photo && (
-                    <span className="absolute inset-0 grid place-items-center text-6xl font-bold text-brand-dark/25">
+                    <span className="absolute inset-0 grid place-items-center text-6xl font-bold text-brand-dark/60">
                       {initials(p.name)}
                     </span>
                   )}
