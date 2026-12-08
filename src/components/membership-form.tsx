@@ -20,6 +20,7 @@ type Fields = {
   showSpouse: boolean;
   spouse: string;
   children: string[];
+  updates: boolean;
 };
 
 const adds = [10, 25, 50, 100];
@@ -63,6 +64,27 @@ function Card({
     /^\d{4}$/.test(fields.postcode);
   const stepValid = [aboutValid, true, valid, true][step];
 
+  // Step 2 asks about event emails. If this address is already on the newsletter list, say so instead of asking again.
+  const [subscribed, setSubscribed] = useState<{ email: string; yes: boolean } | null>(null);
+  useEffect(() => {
+    if (step !== 1 || !/^\S+@\S+\.\S+$/.test(fields.email)) return;
+    const email = fields.email.trim().toLowerCase();
+    let live = true;
+    fetch("/api/subscribe/status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    })
+      .then((r) => r.json())
+      .then((d) => live && setSubscribed({ email, yes: d?.subscribed === true }))
+      .catch(() => live && setSubscribed({ email, yes: false }));
+    return () => {
+      live = false;
+    };
+  }, [step, fields.email]);
+  const checkedFor = subscribed?.email === fields.email.trim().toLowerCase() ? subscribed : null;
+  const alreadyOnList = checkedFor?.yes === true;
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (step < 3) {
@@ -86,6 +108,7 @@ function Card({
       body: JSON.stringify({
         ...fields,
         amount: value,
+        updates: fields.updates && !alreadyOnList,
         spouse: fields.showSpouse ? fields.spouse : "",
         familyMembers: String(
           1 + (fields.showSpouse ? 1 : 0) + fields.children.length,
@@ -368,6 +391,30 @@ function Card({
                 </strong>{" "}
                 (including you)
               </p>
+
+              <div className="mt-2 rounded-xl bg-background px-4 py-3.5">
+                {alreadyOnList ? (
+                  <p className="flex items-start gap-2 text-sm">
+                    <Check className="mt-0.5 size-4 shrink-0 text-leaf-text" aria-hidden />
+                    <span>
+                      <strong>You are already subscribed.</strong> You will keep getting our event and news emails.
+                    </span>
+                  </p>
+                ) : (
+                  <label className="flex cursor-pointer items-start gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={fields.updates}
+                      onChange={(e) => set("updates", e.target.checked)}
+                      className="mt-0.5 size-5 shrink-0 accent-[var(--color-forest)]"
+                    />
+                    <span>
+                      <strong>Email me about events and news.</strong>
+                      <span className="block text-muted">We only email about the society. Every email has an Unsubscribe link.</span>
+                    </span>
+                  </label>
+                )}
+              </div>
             </div>
           )}
 
@@ -468,6 +515,7 @@ export function MembershipForm() {
     showSpouse: false,
     spouse: "",
     children: [],
+    updates: false,
   });
   const set = <K extends keyof Fields>(key: K, value: Fields[K]) =>
     setFields((f) => ({ ...f, [key]: value }));

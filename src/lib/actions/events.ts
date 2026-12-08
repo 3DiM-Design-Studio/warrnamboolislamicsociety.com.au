@@ -80,9 +80,33 @@ export async function saveEvent(_prev: ActionState, fd: FormData): Promise<Actio
     updated_at: new Date().toISOString(),
   };
   let eventId = id;
+  let changedAfterEmail = false;
   if (id) {
-    const { error } = await supabase.from("events").update(row).eq("id", id);
+    // If subscribers were already emailed and the name, date, time or place changed (or the event was cancelled),
+    // mark it so the admin gets a "Send update" button. "*" keeps this working before the update_pending column exists.
+    const { data: old } = await supabase.from("events").select("*").eq("id", id).maybeSingle();
+    if (old && "update_pending" in old && (old.announced_at || old.last_reminder_on) && d.status !== "draft") {
+      const t5 = (v: string | null) => (v ? v.slice(0, 5) : "");
+      changedAfterEmail =
+        old.title !== row.title ||
+        old.event_date !== row.event_date ||
+        t5(old.event_time) !== t5(row.event_time) ||
+        (old.end_date ?? "") !== (row.end_date ?? "") ||
+        t5(old.end_time) !== t5(row.end_time) ||
+        old.place !== row.place ||
+        (old.status !== "cancelled" && d.status === "cancelled") ||
+        (old.status === "cancelled" && d.status === "published");
+    }
+    const { error } = await supabase
+      .from("events")
+      .update(changedAfterEmail ? { ...row, update_pending: true } : row)
+      .eq("id", id);
     if (error) return fail(dbError(error));
+    // (If the announcement switch is on, the announcement below carries the new details instead.)
+    if (changedAfterEmail && !(flag(fd, "notify") && d.status === "published" && !old?.announced_at)) {
+      updateTag(TAGS.events);
+      return ok("Event saved. Subscribers have the old details. Press “Send update” to email them the changes.");
+    }
   } else {
     const { data, error } = await supabase.from("events").insert(row).select("id").single();
     if (error || !data) return fail(dbError(error ?? { message: "" }));
@@ -100,7 +124,11 @@ export async function saveEvent(_prev: ActionState, fd: FormData): Promise<Actio
 
     if (result.status === "not-configured") return ok("Event saved, but no email was sent because email is not set up yet.");
     if (result.status === "no-subscribers") return ok("Event saved. There are no newsletter subscribers to email yet.");
-    if (result.sent > 0) await supabase.from("events").update({ announced_at: new Date().toISOString() }).eq("id", eventId);
+    if (result.sent > 0)
+      await supabase
+        .from("events")
+        .update(changedAfterEmail ? { announced_at: new Date().toISOString(), update_pending: false } : { announced_at: new Date().toISOString() })
+        .eq("id", eventId);
     if (result.sent === 0) return ok("Event saved, but the emails could not be sent. Please check the email settings.");
     return ok(`Event saved. Emailed ${result.sent} subscriber${result.sent === 1 ? "" : "s"}${result.failed ? ` (${result.failed} failed)` : ""}.`);
   } catch (e) {
@@ -114,12 +142,13 @@ export async function sendEventReminder(id: string): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const { data: ev, error } = await supabase
     .from("events")
-    .select("id,title,event_type,short_description,event_date,event_time,end_date,end_time,place,status,announced_at,last_reminder_on")
+    .select("*")
     .eq("id", id)
     .maybeSingle();
   if (error || !ev) return fail("That event could not be found.");
 
   const today = melbourneToday();
+  if (ev.update_pending === true) return fail("This event changed since the last email. Press “Send update” instead.");
   if (ev.status !== "published") return fail("Only events shown on the website can have a reminder.");
   if ((ev.end_date ?? ev.event_date) < today) return fail("This event has already finished.");
   if (ev.last_reminder_on === today) return fail("A reminder was already sent today. You can send another one tomorrow.");
@@ -136,6 +165,32 @@ export async function sendEventReminder(id: string): Promise<ActionState> {
   } catch (e) {
     console.error("Event reminder failed", e);
     return fail("The reminder could not be sent. Please try again.");
+  }
+}
+
+// Emails every current subscriber the new details (or the cancellation) after an event changed. Any time, as often as it changes.
+export async function sendEventUpdate(id: string): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const { data: ev, error } = await supabase.from("events").select("*").eq("id", id).maybeSingle();
+  if (error || !ev) return fail("That event could not be found.");
+  if (!("update_pending" in ev)) return fail("Updates are not switched on yet. Ask the person who looks after the website to run the database update.");
+  if (!ev.update_pending) return fail("Nothing has changed since the last email.");
+  if (ev.status === "draft") return fail("This event is a draft. Show it on the website or cancel it first.");
+
+  const today = melbourneToday();
+  if ((ev.end_date ?? ev.event_date) < today) return fail("This event has already finished.");
+
+  try {
+    const result = await announceEvent(supabase, ev, ev.status === "cancelled" ? "cancelled" : "update");
+    if (result.status === "not-configured") return fail("No email was sent because email is not set up yet.");
+    if (result.status === "no-subscribers") return fail("There are no newsletter subscribers to email yet.");
+    if (result.sent === 0) return fail("The emails could not be sent. Please check the email settings.");
+    await supabase.from("events").update({ update_pending: false, last_reminder_on: today }).eq("id", id);
+    refresh();
+    return ok(`Update sent to ${result.sent} subscriber${result.sent === 1 ? "" : "s"}${result.failed ? ` (${result.failed} failed)` : ""}.`);
+  } catch (e) {
+    console.error("Event update email failed", e);
+    return fail("The update could not be sent. Please try again.");
   }
 }
 

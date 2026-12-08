@@ -50,7 +50,7 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
           whether you want a receipt. We use them to record your gift, email your receipt and keep our accounts and tax records.
         </li>
         <li>
-          <strong>Newsletter and event emails.</strong> Your email address, if you put it in the box at the bottom of our pages. We use it to send community news and event reminders.
+          <strong>Newsletter and event emails.</strong> Your email address, if you put it in the box at the bottom of our pages, or tick “Email me about events and news” when you join as a member. We use it to send community news, event reminders and notices when an event changes.
           Every email has an unsubscribe link.
         </li>
         <li>

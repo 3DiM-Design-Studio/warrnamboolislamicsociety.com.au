@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { deleteEvent, saveEvent, sendEventReminder } from "@/lib/actions/events";
+import { deleteEvent, saveEvent, sendEventReminder, sendEventUpdate } from "@/lib/actions/events";
 import { EVENT_TYPES, HAS_SPEAKER, eventTypeLabel } from "@/lib/event-types";
 import { fmtHM } from "@/lib/prayer";
 import type { EventRow } from "@/lib/types";
@@ -15,6 +15,7 @@ export function EventsManager({ events, today, subscriberCount }: { events: Even
   const [editing, setEditing] = useState<EventRow | "new" | null>(null);
   const [deleting, setDeleting] = useState<EventRow | null>(null);
   const [reminding, setReminding] = useState<EventRow | null>(null);
+  const [updating, setUpdating] = useState<EventRow | null>(null);
   const { run, pending } = useRunAction();
 
   return (
@@ -39,7 +40,11 @@ export function EventsManager({ events, today, subscriberCount }: { events: Even
                   lead={e.title}
                   actions={
                     <>
-                      {e.status === "published" && !past && (
+                      {e.update_pending && !past && e.status !== "draft" ? (
+                        <Button small variant="primary" onClick={() => setUpdating(e)}>
+                          Send update
+                        </Button>
+                      ) : e.status === "published" && !past && (
                         <Button small disabled={e.last_reminder_on === today} onClick={() => setReminding(e)}>
                           {e.last_reminder_on === today ? "Reminder sent today" : "Send reminder"}
                         </Button>
@@ -66,6 +71,7 @@ export function EventsManager({ events, today, subscriberCount }: { events: Even
                   ) : (
                     <Badge>Draft</Badge>
                   )}
+                  {e.update_pending && !past && e.status !== "draft" && <Badge tone="gold">Changed: subscribers not told yet</Badge>}
                   {e.last_reminder_on && <span className="text-[13px] text-muted">Last reminder: {fmtDate(e.last_reminder_on)}</span>}
                 </Row>
               );
@@ -86,6 +92,21 @@ export function EventsManager({ events, today, subscriberCount }: { events: Even
         confirmLabel="Yes, send it"
         message={reminding ? `Email a reminder about "${reminding.title}" to ${subscriberCount} newsletter ${subscriberCount === 1 ? "subscriber" : "subscribers"} now? You can send one reminder a day until the event is over.` : ""}
         onConfirm={() => reminding && run(() => sendEventReminder(reminding.id), () => setReminding(null))}
+      />
+      <ConfirmDialog
+        open={updating !== null}
+        onClose={() => setUpdating(null)}
+        pending={pending}
+        variant="primary"
+        confirmLabel="Yes, send it"
+        message={
+          updating
+            ? updating.status === "cancelled"
+              ? `Email ${subscriberCount} newsletter ${subscriberCount === 1 ? "subscriber" : "subscribers"} that "${updating.title}" is cancelled?`
+              : `Email the new details of "${updating.title}" to ${subscriberCount} newsletter ${subscriberCount === 1 ? "subscriber" : "subscribers"} now?`
+            : ""
+        }
+        onConfirm={() => updating && run(() => sendEventUpdate(updating.id), () => setUpdating(null))}
       />
       <ConfirmDialog
         open={deleting !== null}
@@ -150,7 +171,7 @@ function EventForm({ event, today, subscriberCount, onClose }: { event: EventRow
       </Field>
       {status === "published" &&
         (event?.announced_at ? (
-          <p className="rounded-xl bg-background p-3 text-[13px] text-muted">Newsletter subscribers were already emailed about this event.</p>
+          <p className="rounded-xl bg-background p-3 text-[13px] text-muted">Newsletter subscribers were already emailed about this event. If you change the name, date, time or place, a &ldquo;Send update&rdquo; button appears after you save.</p>
         ) : (
           <Switch
             label={`Email the newsletter subscribers about this event (${subscriberCount} ${subscriberCount === 1 ? "person" : "people"})`}

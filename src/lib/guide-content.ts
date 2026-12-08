@@ -54,6 +54,7 @@ export const GUIDE: Group[] = [
                   { icon: "posts", title: "Write news", text: "News posts" },
                   { icon: "events", title: "Add an event", text: "Events" },
                   { icon: "events", title: "Remind people about an event", text: "Events → Send reminder" },
+                  { icon: "events", title: "Tell people an event changed", text: "Events → Edit → Save → Send update" },
                   { icon: "gallery", title: "Add photos", text: "Gallery" },
                   { icon: "members", title: "See who joined", text: "Members" },
                   { icon: "donations", title: "See donations", text: "Donations" },
@@ -239,6 +240,13 @@ export const GUIDE: Group[] = [
             ],
           },
           {
+            heading: "Changed something? Send an update",
+            blocks: [
+              { t: "flow", items: ["Edit the name, date, time or place (or set it to Cancelled)", "Save", "A gold “Changed” tag and a Send update button appear", "Press Send update", "Yes, send it"] },
+              { t: "list", items: ["Only appears if subscribers were already emailed about the event.", "Works any time, even if a reminder went out today.", "A cancelled event sends a “Cancelled” email instead.", "Changing only the description, picture or notes does not need an update."] },
+            ],
+          },
+          {
             heading: "Show on the website?",
             blocks: [{ t: "list", items: ["Yes, show it: visible to everyone.", "Draft: hidden while you finish.", "Cancelled: the page says it is cancelled."] }],
           },
@@ -326,6 +334,7 @@ export const GUIDE: Group[] = [
             heading: "How people appear",
             blocks: [
               { t: "flow", items: ["Visitor fills the Membership form", "They appear here", "Nothing to approve"] },
+              { t: "tip", text: "The form has a box “Email me about events and news”. If a member ticks it, their email also joins the Newsletter list after they pay, so they get event emails, reminders and updates with an Unsubscribe link. If their email is already on the list, the form says “You are already subscribed” instead. Members who do not tick it are not emailed." },
               { t: "tip", text: "Use the suburb filter and the sort choice above the list to find people. A bar on Overview and a number beside Members show new joiners until you open this page." },
             ],
           },
@@ -392,7 +401,7 @@ export const GUIDE: Group[] = [
           {
             heading: "How it works",
             blocks: [
-              { t: "flow", items: ["Visitor types email in the footer", "It appears here", "They get your event emails"] },
+              { t: "flow", items: ["Visitor types email in the footer, or ticks the box on the Membership form", "It appears here", "They get your event emails"] },
               { t: "list", items: ["Unsubscribe stops emails to that person. Subscribe again brings them back.", "Delete removes the email completely.", "Download spreadsheet saves an Excel file with a summary page and the full list of emails. It follows the filter you picked (all, subscribed or unsubscribed). The emails are private, so keep the file in the committee.", "Every email has an Unsubscribe link. Those people are marked here automatically."] },
             ],
           },

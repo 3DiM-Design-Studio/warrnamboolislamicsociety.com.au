@@ -33,7 +33,7 @@ export type AnnounceResult = { status: "sent"; sent: number; failed: number } | 
 
 // Emails every current subscriber about an event, one message each so every message carries
 // that person's own unsubscribe link. Uses the admin's login to read the list.
-export async function announceEvent(supabase: SupabaseClient, event: EventForEmail, kind: "new" | "reminder" = "new"): Promise<AnnounceResult> {
+export async function announceEvent(supabase: SupabaseClient, event: EventForEmail, kind: "new" | "reminder" | "update" | "cancelled" = "new"): Promise<AnnounceResult> {
   const origin = SITE_URL;
   if (!mailConfigured()) return { status: "not-configured" };
   const { data, error } = await supabase.from("subscribers").select("email,unsub_token").eq("status", "subscribed");
@@ -44,13 +44,28 @@ export async function announceEvent(supabase: SupabaseClient, event: EventForEma
   const when = `${dateText(event.event_date)}, ${fmtHM(event.event_time.slice(0, 5))}${event.end_time ? ` to ${fmtHM(event.end_time.slice(0, 5))}` : ""}`;
   const link = `${origin}/events/${event.id}`;
   const label = untilLabel(event.event_date, event.end_date);
-  const subject = kind === "reminder" ? `Reminder: ${event.title} (${label.toLowerCase()})` : `New event: ${event.title}`;
-  const label2 = kind === "reminder" ? `Reminder: ${label}` : eventTypeLabel(event.event_type);
+  const subject =
+    kind === "reminder"
+      ? `Reminder: ${event.title} (${label.toLowerCase()})`
+      : kind === "update"
+        ? `Update: ${event.title} (new details)`
+        : kind === "cancelled"
+          ? `Cancelled: ${event.title}`
+          : `New event: ${event.title}`;
+  const label2 =
+    kind === "reminder" ? `Reminder: ${label}` : kind === "update" ? "Updated details" : kind === "cancelled" ? "Cancelled" : eventTypeLabel(event.event_type);
+  const note =
+    kind === "update"
+      ? "Some details of this event have changed. Here are the latest details."
+      : kind === "cancelled"
+        ? "This event has been cancelled. We are sorry for any trouble."
+        : "";
 
   // The same message for everyone except the unsubscribe link at the bottom.
   const body = [
     kicker(label2),
     heading(event.title),
+    note ? paragraph(note) : "",
     event.short_description ? paragraph(event.short_description) : "",
     detailTable([
       ["When", when],
@@ -70,7 +85,7 @@ export async function announceEvent(supabase: SupabaseClient, event: EventForEma
           to: p.email,
           subject,
           headers: { "List-Unsubscribe": `<${unsubscribe}>` },
-          text: `${event.title}\n${label2}\n\n${when}\n${event.place}\n\n${event.short_description}\n\nMore details: ${link}\n\nTo stop these emails: ${unsubscribe}`,
+          text: `${event.title}\n${label2}\n${note ? `\n${note}\n` : ""}\n${when}\n${event.place}\n\n${event.short_description}\n\nMore details: ${link}\n\nTo stop these emails: ${unsubscribe}`,
           html: emailLayout(body, { unsubscribeUrl: unsubscribe }),
         });
       }),

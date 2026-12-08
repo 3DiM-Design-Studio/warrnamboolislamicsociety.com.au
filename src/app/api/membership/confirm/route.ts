@@ -34,6 +34,12 @@ async function recordMember(pi: Stripe.PaymentIntent) {
         status: "new",
       });
     if (error && error.code !== "23505") console.error("Could not save member", pi.id, error.message);
+    // Ticked "Email me about events and news": join the newsletter list, but only the first time this payment is saved,
+    // so someone who later unsubscribes is not added again by reopening the thank-you page.
+    if (!error && md.updates === "1" && md.email) {
+      const { error: subError } = await createAnonClient().rpc("subscribe_email", { p_email: md.email });
+      if (subError) console.error("Could not subscribe new member", pi.id, subError.message);
+    }
   } catch (e) {
     console.error("Could not save member", pi.id, e);
   }

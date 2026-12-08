@@ -65,6 +65,8 @@ export async function POST(req: Request) {
     description: "Membership of Warrnambool Islamic Society",
     metadata: {
       kind: "membership",
+      // "1" when the member ticked "Email me about events and news". The email is added to the newsletter list once they have paid.
+      updates: body.updates === true ? "1" : "0",
       member: `${m.firstName} ${m.lastName} | ${m.email} | ${m.phone}`,
       first_name: m.firstName,
       last_name: m.lastName,

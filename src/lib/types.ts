@@ -50,6 +50,8 @@ export type EventRow = {
   announced_at?: string | null;
   /** The day the last reminder email was sent, YYYY-MM-DD (Melbourne time). */
   last_reminder_on?: string | null;
+  /** True when the name, date, time or place changed (or it was cancelled) after subscribers were emailed. */
+  update_pending?: boolean;
 };
 
 export type MemberRow = {
