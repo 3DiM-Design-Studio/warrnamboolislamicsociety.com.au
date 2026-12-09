@@ -62,7 +62,7 @@ export function ContactForm({ contact }: { contact: ContactDetails }) {
 
           <form ref={formRef} onSubmit={onSubmit} className="flex flex-1 flex-col">
               <div className="flex-1 px-6 pb-6 pt-2 sm:px-8">
-                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                <h2 className="text-[28px]/[1.25] font-bold tracking-tight sm:text-3xl">
                   Send us a message
                 </h2>
                 <p className="mb-5 mt-1 text-sm text-muted">

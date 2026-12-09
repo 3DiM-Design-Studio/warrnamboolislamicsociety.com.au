@@ -17,7 +17,7 @@ async function EventsList() {
   return (
     <div className="space-y-14">
       <section aria-labelledby="upcoming-events">
-        <h2 id="upcoming-events" className="mb-5 text-2xl font-bold">
+        <h2 id="upcoming-events" className="mb-5 text-[28px]/[1.25] font-bold sm:text-2xl">
           Upcoming events
         </h2>
         {events.length === 0 ? (
@@ -29,7 +29,7 @@ async function EventsList() {
 
       {past.length > 0 && (
         <section aria-labelledby="past-events">
-          <h2 id="past-events" className="mb-1 text-2xl font-bold">
+          <h2 id="past-events" className="mb-1 text-[28px]/[1.25] font-bold sm:text-2xl">
             Past events
           </h2>
           <p className="mb-5 text-sm text-muted">Recent events that have finished.</p>

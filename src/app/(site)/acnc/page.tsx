@@ -33,7 +33,7 @@ export default function Acnc() {
 
       <section aria-labelledby="registration" className="grid gap-8 pt-8 md:grid-cols-[1fr_20rem] md:items-start">
         <div>
-          <h2 id="registration" className="flex items-center gap-2 text-2xl font-bold">
+          <h2 id="registration" className="flex items-center gap-2 text-[28px]/[1.25] font-bold sm:text-2xl">
             <ShieldCheck className="size-6 text-brand" aria-hidden />
             Our registration
           </h2>

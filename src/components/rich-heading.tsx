@@ -29,7 +29,7 @@ export function RichHeading({
   }
 
   return (
-    <h1 className="text-2xl font-bold leading-[1.2] tracking-tight sm:text-4xl lg:text-5xl">
+    <h1 className="text-[32px] font-bold leading-[1.2] tracking-tight sm:text-4xl lg:text-5xl">
       {words.map((w, i) => {
         // Keep trailing punctuation after the icon, e.g. "service [icon],"
         const [, word, trailing] = w.match(/^(.*?)([.,;:!?]*)$/)!;

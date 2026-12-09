@@ -85,7 +85,7 @@ export default async function About() {
       <div className="mt-20 grid gap-4 sm:grid-cols-2">
         {mission.map((m) => (
           <div key={m.title} className="rounded-2xl bg-card p-6">
-            <h2 className="font-bold text-brand-dark">{m.title}</h2>
+            <h2 className="text-[22px]/[1.3] font-bold text-brand-dark sm:text-base">{m.title}</h2>
             <p className="mt-2 text-sm text-muted">{m.body}</p>
           </div>
         ))}
@@ -93,7 +93,7 @@ export default async function About() {
 
       <section className="pt-24">
         <div className="grid items-end gap-6 md:grid-cols-[1fr_20rem]">
-          <h2 className="max-w-xl text-2xl font-bold leading-tight tracking-tight sm:text-4xl">
+          <h2 className="max-w-xl text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">
             Meet the office bearers who lead our society
           </h2>
           <p className="text-sm text-muted">

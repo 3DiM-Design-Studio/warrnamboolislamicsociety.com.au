@@ -88,7 +88,7 @@ export function NotFoundView() {
       <p className="mt-5 text-6xl font-bold leading-none tracking-tight text-brand-gradient sm:text-7xl" aria-hidden>
         404
       </p>
-      <h1 className="mt-4 text-2xl font-bold sm:text-3xl">This page has gone missing</h1>
+      <h1 className="mt-4 text-[32px]/[1.15] font-bold sm:text-3xl">This page has gone missing</h1>
       <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-white/75 sm:text-base">
         The page you are looking for does not exist, or it has been moved. Check the address for typing mistakes, or use one of the buttons below.
       </p>

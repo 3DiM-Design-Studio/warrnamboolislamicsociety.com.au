@@ -99,7 +99,7 @@ async function NewsList({ searchParams }: { searchParams: PageProps<"/news">["se
           {grid.length > 0 && (
             <section id="latest" className="scroll-mt-28">
               <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 className="text-2xl font-bold">{searching ? `Results for “${q}”` : "Latest news"}</h2>
+                <h2 className="text-[28px]/[1.25] font-bold sm:text-2xl">{searching ? `Results for “${q}”` : "Latest news"}</h2>
                 <p className="text-sm text-muted" aria-live="polite">
                   Showing {from + 1}–{from + shown.length} of {grid.length} {grid.length === 1 ? "story" : "stories"}
                 </p>

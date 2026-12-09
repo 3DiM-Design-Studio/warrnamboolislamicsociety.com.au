@@ -84,7 +84,7 @@ async function Faqs() {
   if (faqs.length === 0) return null;
   return (
     <section className="pt-16">
-      <h2 className="text-2xl font-bold sm:text-3xl">Frequently asked questions</h2>
+      <h2 className="text-[28px]/[1.25] font-bold sm:text-3xl">Frequently asked questions</h2>
       <div className="mt-6 divide-y divide-border rounded-2xl bg-card">
         {faqs.map((f) => (
           <details key={f.q} className="group px-5 py-2">

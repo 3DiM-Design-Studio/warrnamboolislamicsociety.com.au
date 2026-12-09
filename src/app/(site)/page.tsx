@@ -32,7 +32,7 @@ export default function Home() {
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/55 to-black/40" />
             <div className="flex min-h-[36rem] flex-col justify-end px-5 pb-28 pt-44 sm:min-h-[42rem] sm:p-10 sm:pb-24 sm:pt-52">
               <div className="grid items-end gap-6 md:grid-cols-[1fr_22rem]">
-                <h1 className="max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-7xl">
+                <h1 className="max-w-3xl text-[32px] font-bold leading-[1.08] tracking-tight sm:text-7xl">
                   {site.name}
                 </h1>
                 <div>
@@ -52,7 +52,7 @@ export default function Home() {
         </div>
 
         <section className="pt-16">
-          <h2 className="text-2xl font-bold sm:text-3xl">
+          <h2 className="text-[28px]/[1.25] font-bold sm:text-3xl">
             Serving Warrnambool, with sincerity.
           </h2>
           <p className="mt-2 max-w-xl text-muted">
@@ -65,7 +65,7 @@ export default function Home() {
                 key={f.title}
                 className={`flex h-full flex-col overflow-hidden rounded-2xl px-6 pt-6 bg-card`}
               >
-                <h3 className="font-bold">{f.title}</h3>
+                <h3 className="text-[22px]/[1.3] font-bold sm:text-base">{f.title}</h3>
                 <p className="mt-2 text-sm text-brand-dark/70">
                   {f.short ?? f.body}
                 </p>

@@ -289,7 +289,7 @@ function Card({
           <p className="text-sm font-medium text-muted">
             Step {step + 1}/{steps.length}
           </p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2 className="mt-1 text-[28px]/[1.25] font-bold tracking-tight sm:text-3xl">
             {intros[step].title}
           </h2>
           <p className="mb-5 mt-1 text-sm text-muted">{intros[step].sub}</p>

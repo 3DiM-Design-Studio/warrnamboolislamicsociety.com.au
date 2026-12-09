@@ -61,7 +61,7 @@ export async function Footer() {
           <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
             <div className="flex flex-col gap-12">
               <div className="max-w-sm">
-                <h2 className="text-2xl font-bold uppercase leading-tight tracking-tight sm:text-3xl">
+                <h2 className="text-[28px] font-bold uppercase leading-tight tracking-tight sm:text-3xl">
                   Get community news and updates in your inbox.
                 </h2>
                 <div className="mt-8">

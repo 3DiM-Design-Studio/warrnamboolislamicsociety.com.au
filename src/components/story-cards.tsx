@@ -42,7 +42,7 @@ export function FeaturedPost({ post }: { post: PublicPost }) {
           <Chip solid>{post.pinned ? "Featured" : "Latest"}</Chip>
           <Chip>{dateLabel(post.post_date, { day: "numeric", month: "short", year: "numeric" })}</Chip>
         </div>
-        <h2 className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{post.title}</h2>
+        <h2 className="text-[28px] font-bold leading-tight tracking-tight sm:text-3xl">{post.title}</h2>
         <p className="line-clamp-4 text-muted">{post.preview}</p>
         <span className="inline-flex items-center gap-1.5 font-semibold">
           Read story <ArrowUpRight className="size-4" aria-hidden />
@@ -62,7 +62,7 @@ export function PostCard({ post }: { post: PublicPost }) {
           {post.pinned && <Chip solid>Featured</Chip>}
           <Chip>{dateLabel(post.post_date, { day: "numeric", month: "short", year: "numeric" })}</Chip>
         </div>
-        <h3 className="line-clamp-3 text-lg font-bold leading-snug">{post.title}</h3>
+        <h3 className="line-clamp-3 text-[22px] font-bold leading-snug sm:text-lg">{post.title}</h3>
         <p className="line-clamp-2 text-sm text-muted">{post.preview}</p>
         <span className="mt-auto inline-flex items-center gap-1.5 pt-1 text-sm font-semibold">
           Read story <ArrowUpRight className="size-4" aria-hidden />
@@ -88,7 +88,7 @@ export function EventCard({ event, today }: { event: EventRow; today?: string })
           {phase === "ongoing" && <span className="inline-flex items-center rounded-full bg-brand-dark px-3 py-1 text-xs font-semibold text-accent">On now</span>}
           {past && <Chip>Finished</Chip>}
         </div>
-        <h3 className="line-clamp-2 text-lg font-bold leading-snug">{event.title}</h3>
+        <h3 className="line-clamp-2 text-[22px] font-bold leading-snug sm:text-lg">{event.title}</h3>
         <div className="grid gap-1.5 text-sm text-muted">
           <span className="inline-flex items-start gap-2">
             <CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden />

@@ -43,7 +43,7 @@ export function LegalPage({ title, intro, sections, current }: { title: string; 
       <div className="max-w-3xl space-y-10 pt-4">
         {sections.map((s, i) => (
           <section key={s.id} id={s.id} className="scroll-mt-28">
-            <h2 className="mb-3 text-2xl font-bold">
+            <h2 className="mb-3 text-[28px]/[1.25] font-bold sm:text-2xl">
               {i + 1}. {s.title}
             </h2>
             <div className="space-y-3 leading-relaxed">{s.body}</div>
@@ -51,7 +51,7 @@ export function LegalPage({ title, intro, sections, current }: { title: string; 
         ))}
 
         <section className="rounded-2xl bg-card p-6">
-          <h2 className="text-xl font-bold">Questions?</h2>
+          <h2 className="text-[22px]/[1.3] font-bold sm:text-xl">Questions?</h2>
           <p className="mt-2">
             Email us at <LegalMail /> or use our{" "}
             <Link className={legalLink} href="/contact">

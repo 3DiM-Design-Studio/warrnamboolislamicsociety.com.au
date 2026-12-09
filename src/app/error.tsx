@@ -6,7 +6,7 @@ import Link from "next/link";
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <section className="mx-auto my-12 w-full max-w-xl rounded-3xl bg-brand-dark px-6 py-12 text-center text-white sm:px-10">
-      <h1 className="text-2xl font-bold sm:text-3xl">Something went wrong on our side</h1>
+      <h1 className="text-[32px]/[1.15] font-bold sm:text-3xl">Something went wrong on our side</h1>
       <p className="mx-auto mt-3 max-w-md text-white/75">
         This is not your fault. Please try again. If it keeps happening, tell us on the contact page and we will fix it, InshaAllah.
       </p>
