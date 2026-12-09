@@ -24,7 +24,8 @@ const clean = (v: unknown, max = 100) =>
 // the society can be emailed once the payment succeeds (see /api/membership/confirm).
 export async function POST(req: Request) {
   if (tooMany(req, "membership-intent", 12)) return Response.json({ error: "Too many tries. Please wait a few minutes and try again." }, { status: 429 });
-  const body = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object") return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
   const dollars = Number(body.amount);
   if (!Number.isInteger(dollars) || dollars < 5 || dollars > 10000) {
     return Response.json(

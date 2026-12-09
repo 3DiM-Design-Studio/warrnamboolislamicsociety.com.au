@@ -63,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body id="top" className="min-h-full flex flex-col">
         {/* Runs before the first paint. The home page has a taller, see-through header, so these two marks (home, at the top) must be right from the very first frame. */}
-        <script dangerouslySetInnerHTML={{ __html: 'var d=document.documentElement;d.dataset.home=location.pathname==="/"?"1":"0";d.dataset.top=(window.pageYOffset||0)>40?"0":"1";d.dataset.loading="1"' }} />
+        <script dangerouslySetInnerHTML={{ __html: 'var d=document.documentElement;d.dataset.home=location.pathname==="/"?"1":"0";d.dataset.top=(window.pageYOffset||0)>40?"0":"1";d.dataset.loading="1";var c="";try{c=localStorage.getItem("wis_analytics")||""}catch(e){c="no"}d.dataset.cookie=c==="yes"||c==="no"?"set":"unset";d.dataset.admin=location.pathname.indexOf("/admin")===0?"1":"0"' }} />
         <RouteProgressBar />
         <Suspense fallback={null}>
           <RouteProgress />

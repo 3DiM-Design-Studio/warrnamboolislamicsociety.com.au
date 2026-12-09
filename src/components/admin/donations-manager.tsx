@@ -42,8 +42,10 @@ export function DonationsManager({ donations, month }: { donations: DonationRow[
     setPage(1);
   };
 
-  const total = donations.reduce((n, d) => n + d.amount_cents, 0);
-  const thisMonth = donations.filter((d) => d.submitted_date.startsWith(month)).reduce((n, d) => n + d.amount_cents, 0);
+  // Totals are after refunds, so they match what the society really kept.
+  const kept = (d: DonationRow) => d.amount_cents - (d.refunded_cents ?? 0);
+  const total = donations.reduce((n, d) => n + kept(d), 0);
+  const thisMonth = donations.filter((d) => d.submitted_date.startsWith(month)).reduce((n, d) => n + kept(d), 0);
   const monthlyGivers = new Set(donations.filter((d) => d.frequency === "monthly").map((d) => d.email.toLowerCase())).size;
 
   const shown = donations
@@ -65,8 +67,8 @@ export function DonationsManager({ donations, month }: { donations: DonationRow[
   return (
     <>
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Total donated" value={money(total)} sub="All time" />
-        <Stat label="This month" value={money(thisMonth)} sub="Donations received this month" />
+        <Stat label="Total donated" value={money(total)} sub="All time, after refunds" />
+        <Stat label="This month" value={money(thisMonth)} sub="Received this month, after refunds" />
         <Stat label="Donations" value={String(donations.length)} sub="Payments received" />
         <Stat label="Monthly givers" value={String(monthlyGivers)} sub="People giving every month" />
       </div>
@@ -134,6 +136,9 @@ export function DonationsManager({ donations, month }: { donations: DonationRow[
                         {d.anonymous ? "Anonymous" : d.donor_name || d.email}{" "}
                         <Badge tone={d.frequency === "monthly" ? "gold" : "green"}>{d.frequency === "monthly" ? "Monthly" : "Once"}</Badge>
                         {d.frequency === "monthly" && d.monthly_stopped && <Badge tone="grey">Stopped</Badge>}
+                        {(d.refunded_cents ?? 0) > 0 && <Badge tone="red">{(d.refunded_cents ?? 0) >= d.amount_cents ? "Refunded" : `Part refunded ${money(d.refunded_cents ?? 0)}`}</Badge>}
+                        {d.disputed && <Badge tone="red">Bank dispute</Badge>}
+                        {d.frequency === "monthly" && d.monthly_problem && !d.monthly_stopped && <Badge tone="red">Card problem</Badge>}
                       </span>
                     </span>
                   }

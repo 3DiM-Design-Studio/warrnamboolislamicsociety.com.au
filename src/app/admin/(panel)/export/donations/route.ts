@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await fetchAll((from, to) => {
     let query = supabase
       .from("donations")
-      .select("submitted_date,donor_name,anonymous,email,phone,amount_cents,frequency,wants_receipt,dedication")
+      .select("submitted_date,donor_name,anonymous,email,phone,amount_cents,refunded_cents,frequency,wants_receipt,dedication")
       .order("submitted_date", { ascending: true })
       .order("id");
     if (!all) query = query.gte("submitted_date", trendStart).lt("submitted_date", `${addMonths(month, 1)}-01`);
@@ -64,7 +64,8 @@ export async function GET(request: NextRequest) {
   });
   if (error) return new Response("The donations could not be loaded. Please try again in a moment.", { status: 500 });
 
-  const everything = (data ?? []) as Row[];
+  // Amounts in the report are after refunds.
+  const everything = ((data ?? []) as (Row & { refunded_cents?: number })[]).map((r) => ({ ...r, amount_cents: r.amount_cents - (r.refunded_cents ?? 0) })) as Row[];
   const rows = all ? everything : everything.filter((r) => r.submitted_date.startsWith(month));
   const label = all ? "All donations" : monthName(month);
 

@@ -10,7 +10,7 @@ import { Badge, Button, Card, CardHead, ConfirmDialog, EmptyNote, LinkButton, us
 
 export function SubscribersManager({ subscribers }: { subscribers: SubscriberRow[] }) {
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<"all" | "subscribed" | "unsubscribed">("all");
+  const [status, setStatus] = useState<"all" | "subscribed" | "unsubscribed" | "pending">("all");
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState<SubscriberRow | null>(null);
   const { run, pending } = useRunAction();
@@ -21,6 +21,7 @@ export function SubscribersManager({ subscribers }: { subscribers: SubscriberRow
   };
 
   const active = subscribers.filter((s) => s.status === "subscribed").length;
+  const waiting = subscribers.filter((s) => s.status === "pending").length;
   const shown = subscribers.filter((s) => (status === "all" || s.status === status) && matchesSearch(query, s.email));
   const pg = paginate(shown, page);
   const filtering = query !== "" || status !== "all";
@@ -54,7 +55,8 @@ export function SubscribersManager({ subscribers }: { subscribers: SubscriberRow
             <select aria-label="Show subscribers" value={status} onChange={(e) => change(() => setStatus(e.target.value as typeof status))} className={filterClass}>
               <option value="all">All ({subscribers.length})</option>
               <option value="subscribed">Subscribed ({active})</option>
-              <option value="unsubscribed">Unsubscribed ({subscribers.length - active})</option>
+              <option value="unsubscribed">Unsubscribed ({subscribers.length - active - waiting})</option>
+              {waiting > 0 && <option value="pending">Waiting to confirm ({waiting})</option>}
             </select>
             {filtering && (
               <Button className="col-span-2 sm:col-span-1"
@@ -85,14 +87,16 @@ export function SubscribersManager({ subscribers }: { subscribers: SubscriberRow
                   lead={
                     <span className="flex flex-wrap items-center gap-2.5">
                       <span className="break-all font-semibold">{s.email}</span>
-                      {s.status === "subscribed" ? <Badge tone="green">Subscribed</Badge> : <Badge>Unsubscribed</Badge>}
+                      {s.status === "subscribed" ? <Badge tone="green">Subscribed</Badge> : s.status === "pending" ? <Badge tone="gold">Waiting to confirm</Badge> : <Badge>Unsubscribed</Badge>}
                     </span>
                   }
                   actions={
                     <>
-                      <Button small disabled={pending} onClick={() => run(() => setSubscriberStatus(s.id, s.status !== "subscribed"))}>
-                        {s.status === "subscribed" ? "Unsubscribe" : "Subscribe again"}
-                      </Button>
+                      {s.status !== "pending" && (
+                        <Button small disabled={pending} onClick={() => run(() => setSubscriberStatus(s.id, s.status !== "subscribed"))}>
+                          {s.status === "subscribed" ? "Unsubscribe" : "Subscribe again"}
+                        </Button>
+                      )}
                       <Button small variant="danger" onClick={() => setDeleting(s)}>
                         Delete
                       </Button>

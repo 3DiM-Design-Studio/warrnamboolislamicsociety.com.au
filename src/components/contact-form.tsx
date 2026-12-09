@@ -93,7 +93,7 @@ export function ContactForm({ contact }: { contact: ContactDetails }) {
               </div>
 
               {status === "error" && (
-                <p className="border-t border-border px-6 py-3 text-sm text-red-700 sm:px-8">
+                <p role="alert" className="border-t border-border px-6 py-3 text-sm text-red-700 sm:px-8">
                   {error}
                 </p>
               )}

@@ -224,7 +224,8 @@ html[data-home="1"] .site-menu { inset-inline: 1.5rem; }
    untouched, and visitors who ask for less motion get none. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    main section,
+    /* The first section is what visitors (and Lighthouse) see first, so it is never faded in: that would delay the largest paint. */
+    main section:not(:first-of-type),
     [data-admin-content] > * {
       animation: section-rise linear backwards;
       animation-timeline: view();
@@ -237,6 +238,9 @@ html[data-home="1"] .site-menu { inset-inline: 1.5rem; }
   to { opacity: 1; transform: none; }
 }
 html { scroll-padding-top: 6rem; }
+/* The cookie banner is in the page's HTML. Hidden before first paint for people who already chose, and in the admin. */
+html[data-cookie="set"] .cookie-banner,
+html[data-admin="1"] .cookie-banner { display: none; }
 
 /* Top loading bar (components/route-progress.tsx): lime to green, runs while a page loads, fills and fades out */
 .wis-progress {

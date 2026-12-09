@@ -71,6 +71,24 @@ async function monthlyStopped(sub: Stripe.Subscription) {
   }
 }
 
+// Updates the donation line(s) for a payment. A one-time gift is found by its payment id. A monthly payment is paid
+// through an invoice, so we ask Stripe which invoice that payment belongs to.
+async function updateByPayment(paymentIntent: string, values: Record<string, unknown>) {
+  const admin = createAdminClient();
+  if (!admin) return;
+  const { data, error } = await admin.from("donations").update(values).eq("payment_intent", paymentIntent).select("id");
+  if (error) throw new Error(error.message);
+  if (data && data.length > 0) return;
+  const found = await stripe.invoicePayments.list({ payment: { type: "payment_intent", payment_intent: paymentIntent }, limit: 1 });
+  const invoice = found.data[0]?.invoice;
+  const invoiceId = typeof invoice === "string" ? invoice : invoice?.id;
+  if (!invoiceId) return;
+  const { error: invError } = await admin.from("donations").update(values).eq("invoice_id", invoiceId);
+  if (invError) throw new Error(invError.message);
+}
+
+const paymentOf = (p: string | { id: string } | null | undefined) => (typeof p === "string" ? p : (p?.id ?? ""));
+
 export async function POST(req: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const signature = req.headers.get("stripe-signature");
@@ -90,6 +108,24 @@ export async function POST(req: Request) {
       // A paid membership is saved here too, so it is not lost if the member closes the page after paying.
       if (pi.metadata?.kind === "membership") await recordMembership(pi.id);
       await record(pi.metadata, { amount: pi.amount, created: event.created, payment_intent: pi.id });
+    } else if (event.type === "charge.refunded") {
+      // Money was given back (all or part). Stripe sends the total refunded so far, so a repeat does no harm.
+      const charge = event.data.object;
+      const pi = paymentOf(charge.payment_intent);
+      if (pi) await updateByPayment(pi, { refunded_cents: charge.amount_refunded });
+    } else if (event.type === "charge.dispute.created" || event.type === "charge.dispute.closed") {
+      // A donor's bank asked for the money back. Marked until it is settled in our favour.
+      const dispute = event.data.object;
+      const pi = paymentOf(dispute.payment_intent);
+      if (pi) await updateByPayment(pi, { disputed: !(event.type === "charge.dispute.closed" && dispute.status === "won") });
+    } else if (event.type === "invoice.payment_failed") {
+      const sub = event.data.object.parent?.subscription_details?.subscription;
+      const subId = typeof sub === "string" ? sub : sub?.id;
+      const admin = createAdminClient();
+      if (admin && subId) {
+        const { error } = await admin.from("donations").update({ monthly_problem: true }).eq("subscription_id", subId);
+        if (error) throw new Error(error.message);
+      }
     } else if (event.type === "customer.subscription.deleted") {
       // A monthly gift ended (donor used Stripe's portal, the committee pressed "Stop", or the card kept failing).
       await monthlyStopped(event.data.object);
@@ -103,6 +139,9 @@ export async function POST(req: Request) {
           invoice_id: invoice.id,
           subscription_id: typeof sub.subscription === "string" ? sub.subscription : sub.subscription.id,
         });
+        // A payment went through, so any earlier card problem is over.
+        const subId = typeof sub.subscription === "string" ? sub.subscription : sub.subscription.id;
+        await createAdminClient()?.from("donations").update({ monthly_problem: false }).eq("subscription_id", subId);
       }
     }
   } catch (e) {

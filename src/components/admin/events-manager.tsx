@@ -8,8 +8,13 @@ import type { EventRow } from "@/lib/types";
 import { Icon } from "@/components/admin/icons";
 import { fmtDate } from "@/components/admin/format";
 import { List, Row } from "@/components/admin/list";
+import { Pager, SearchBox, filterBar, filterClass, matchesSearch, paginate } from "@/components/admin/list-controls";
 import { PhotoField } from "@/components/admin/photo-field";
 import { Badge, Button, Card, CardHead, ConfirmDialog, EmptyNote, Field, Modal, ModalActions, Switch, TextField, inputClass, useFormAction, useRunAction } from "@/components/admin/ui";
+
+const SORTS = { soon: "Upcoming first", newest: "Newest", oldest: "Oldest", title: "Title A–Z" } as const;
+type SortKey = keyof typeof SORTS;
+type Show = "all" | "upcoming" | "website" | "draft" | "cancelled" | "finished";
 
 export function EventsManager({ events, today, subscriberCount }: { events: EventRow[]; today: string; subscriberCount: number }) {
   const [editing, setEditing] = useState<EventRow | "new" | null>(null);
@@ -17,6 +22,45 @@ export function EventsManager({ events, today, subscriberCount }: { events: Even
   const [reminding, setReminding] = useState<EventRow | null>(null);
   const [updating, setUpdating] = useState<EventRow | null>(null);
   const { run, pending } = useRunAction();
+
+  const [query, setQuery] = useState("");
+  const [show, setShow] = useState<Show>("all");
+  const [type, setType] = useState("");
+  const [sort, setSort] = useState<SortKey>("soon");
+  const [page, setPage] = useState(1);
+  // Any change to the search or a filter starts again from page 1.
+  const change = (fn: () => void) => {
+    fn();
+    setPage(1);
+  };
+  const isPast = (e: EventRow) => (e.end_date ?? e.event_date) < today;
+  const when = (e: EventRow) => e.event_date + e.event_time;
+  const shown = events
+    .filter(
+      (e) =>
+        matchesSearch(query, e.title, e.place, e.speaker, e.short_description) &&
+        (type === "" || e.event_type === type) &&
+        (show === "all" ||
+          (show === "finished" ? isPast(e) : !isPast(e) && (show === "upcoming" || (show === "website" ? e.status === "published" : e.status === show)))),
+    )
+    .sort((a, b) =>
+      sort === "title"
+        ? a.title.localeCompare(b.title)
+        : sort === "newest"
+          ? when(b).localeCompare(when(a))
+          : sort === "oldest"
+            ? when(a).localeCompare(when(b))
+            : // Upcoming first (soonest at the top), then finished ones (most recent first).
+              Number(isPast(a)) - Number(isPast(b)) || (isPast(a) ? when(b).localeCompare(when(a)) : when(a).localeCompare(when(b))),
+    );
+  const pg = paginate(shown, page);
+  const filtering = query !== "" || show !== "all" || type !== "";
+  const clear = () =>
+    change(() => {
+      setQuery("");
+      setShow("all");
+      setType("");
+    });
 
   return (
     <>
@@ -27,12 +71,50 @@ export function EventsManager({ events, today, subscriberCount }: { events: Even
             Add event
           </Button>
         </CardHead>
+        {events.length > 0 && (
+          <div className="mb-4 grid gap-3">
+            <div className={filterBar}>
+              <SearchBox value={query} onChange={(v) => change(() => setQuery(v))} placeholder="Search events" />
+              <select aria-label="Show events" value={show} onChange={(e) => change(() => setShow(e.target.value as Show))} className={filterClass}>
+                <option value="all">All events</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="website">On website</option>
+                <option value="draft">Drafts</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="finished">Finished</option>
+              </select>
+              <select aria-label="Kind of event" value={type} onChange={(e) => change(() => setType(e.target.value))} className={filterClass}>
+                <option value="">All kinds</option>
+                {EVENT_TYPES.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="Sort events" value={sort} onChange={(e) => change(() => setSort(e.target.value as SortKey))} className={filterClass}>
+                {Object.entries(SORTS).map(([k, label]) => (
+                  <option key={k} value={k}>
+                    Sort: {label}
+                  </option>
+                ))}
+              </select>
+              {filtering && (
+                <Button small onClick={clear}>
+                  Clear filters
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
         {events.length === 0 ? (
           <EmptyNote>No events yet. Press &ldquo;Add event&rdquo; to create one.</EmptyNote>
+        ) : shown.length === 0 ? (
+          <EmptyNote>No events match. Try a different search or press &ldquo;Clear filters&rdquo;.</EmptyNote>
         ) : (
+          <>
           <List>
-            {events.map((e) => {
-              const past = (e.end_date ?? e.event_date) < today;
+            {pg.rows.map((e) => {
+              const past = isPast(e);
               return (
                 <Row
                   key={e.id}
@@ -77,6 +159,8 @@ export function EventsManager({ events, today, subscriberCount }: { events: Even
               );
             })}
           </List>
+          <Pager {...pg} onPage={setPage} />
+          </>
         )}
         <p className="mt-4 text-[13px] text-muted">Finished events are hidden from the website automatically.</p>
       </Card>

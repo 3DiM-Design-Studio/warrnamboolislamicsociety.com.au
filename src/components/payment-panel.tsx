@@ -2,7 +2,8 @@
 
 import { PaymentElement } from "@stripe/react-stripe-js";
 import { CreditCard } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { startStripe } from "@/lib/stripe-client";
 import MicroSlats from "@/components/MicroSlats";
 import { Skeleton } from "@/components/skeletons";
 
@@ -59,6 +60,20 @@ export function PaymentPanel() {
 export function PaymentFields({ heading = true }: { heading?: boolean }) {
   // Stripe's field arrives a moment after the page. Its space is kept free (with grey shapes) so nothing below it jumps.
   const [ready, setReady] = useState(false);
+  // Stripe's script is loaded only when this field is about to come into view, so the rest of the page opens faster.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !("IntersectionObserver" in window)) return startStripe();
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        startStripe();
+        io.disconnect();
+      }
+    }, { rootMargin: "600px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
     <>
       {heading && (
@@ -67,7 +82,7 @@ export function PaymentFields({ heading = true }: { heading?: boolean }) {
           Payment
         </p>
       )}
-      <div className={`relative min-h-[19rem] ${heading ? "mt-5" : ""}`}>
+      <div ref={box} className={`relative min-h-[19rem] ${heading ? "mt-5" : ""}`}>
         {!ready && (
           <div aria-hidden className="absolute inset-0 grid content-start gap-3">
             <Skeleton className="h-12 w-full rounded-xl" />

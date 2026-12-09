@@ -2,7 +2,7 @@
 
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const KEY = "wis_analytics";
 const CHANGED = "wis-analytics-changed";
@@ -41,10 +41,17 @@ const onAdmin = () => window.location.pathname.startsWith("/admin");
 // The cookie banner. Essential cookies are always on. Visit counting (Google Analytics) starts only after the visitor says yes,
 // and never runs in the admin panel. "Reject" and "Accept" have the same weight, and the choice can be changed later from the footer.
 export function AnalyticsConsent({ gaId }: { gaId?: string }) {
-  const choice = useSyncExternalStore(subscribe, read, () => "no" as const);
-  const admin = useSyncExternalStore(() => () => {}, onAdmin, () => true);
+  // The banner is part of the page's first HTML (so it shows at once, not after the page's scripts have run). The tiny script in
+  // the layout hides it before the first paint for people who already chose, and in the admin (see .cookie-banner in globals.css).
+  const choice = useSyncExternalStore(subscribe, read, () => "unset" as const);
+  const admin = useSyncExternalStore(() => () => {}, onAdmin, () => false);
   const [more, setMore] = useState(false);
   const [counting, setCounting] = useState(false);
+  // "Settings" swaps the buttons, so keyboard focus is moved to the new main button instead of being lost.
+  const saveRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (more) saveRef.current?.focus();
+  }, [more]);
   if (admin) return null;
   const pick = (v: "yes" | "no") => {
     write(v);
@@ -59,7 +66,7 @@ export function AnalyticsConsent({ gaId }: { gaId?: string }) {
           role="dialog"
           aria-modal="false"
           aria-labelledby="cookie-title"
-          className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-h-[calc(100dvh-1.5rem)] max-w-2xl overflow-y-auto rounded-2xl bg-brand-dark p-4 text-white shadow-2xl sm:bottom-5 sm:p-6"
+          className="cookie-banner fixed inset-x-3 bottom-3 z-[60] mx-auto max-h-[calc(100dvh-1.5rem)] max-w-2xl overflow-y-auto rounded-2xl bg-brand-dark p-4 text-white shadow-2xl sm:bottom-5 sm:p-6"
         >
           <p id="cookie-title" className="text-lg font-bold">
             We use cookies
@@ -100,7 +107,7 @@ export function AnalyticsConsent({ gaId }: { gaId?: string }) {
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             {more ? (
-              <button type="button" onClick={() => pick(counting ? "yes" : "no")} className="btn-primary sm:flex-1">
+              <button type="button" ref={saveRef} onClick={() => pick(counting ? "yes" : "no")} className="btn-primary sm:flex-1">
                 Save my choice
               </button>
             ) : (

@@ -13,7 +13,7 @@ export default async function DonationsPage() {
   const { data, error } = await fetchAll((from, to) =>
     supabase
       .from("donations")
-      .select("id,donor_name,email,phone,amount_cents,frequency,anonymous,wants_receipt,dedication,submitted_date,payment_intent,invoice_id,subscription_id,monthly_stopped")
+      .select("id,donor_name,email,phone,amount_cents,frequency,anonymous,wants_receipt,dedication,submitted_date,payment_intent,invoice_id,subscription_id,monthly_stopped,refunded_cents,disputed,monthly_problem")
       .order("submitted_date", { ascending: false })
       .order("id")
       .range(from, to),

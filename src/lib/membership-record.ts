@@ -36,7 +36,8 @@ async function saveMember(pi: Stripe.PaymentIntent) {
   // Ticked "Email me about events and news": join the newsletter list, but only the first time this payment is saved,
   // so someone who later unsubscribes is not added again by reopening the thank-you page.
   if (!error && md.updates === "1" && md.email) {
-    const { error: subError } = await createAnonClient().rpc("subscribe_email", { p_email: md.email });
+    // The member ticked the box themselves, so this is their own consent (no confirm email needed).
+    const { error: subError } = (await createAdminClient()?.rpc("subscribe_email", { p_email: md.email })) ?? { error: { message: "no server key" } };
     if (subError) console.error("Could not subscribe new member", pi.id, subError.message);
   }
 }

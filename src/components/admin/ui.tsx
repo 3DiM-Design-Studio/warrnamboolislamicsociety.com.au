@@ -160,9 +160,7 @@ export function Modal({ open, onClose, title, children, small }: { open: boolean
       // The site's smooth scrolling (Lenis) would otherwise take the mouse wheel and scroll the page behind.
       data-lenis-prevent
       onClose={onClose}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose();
-      }}
+      // A click outside does not close it: a long form must not be lost by a slip. Use Cancel, the X or Escape.
       className={cx(
         "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-0 text-foreground shadow-2xl backdrop:bg-black/50",
         small ? "max-w-md" : "max-w-xl",

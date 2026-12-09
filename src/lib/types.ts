@@ -76,7 +76,7 @@ export type MemberRow = {
 export type SubscriberRow = {
   id: string;
   email: string;
-  status: "subscribed" | "unsubscribed";
+  status: "subscribed" | "unsubscribed" | "pending";
   /** The day they signed up, YYYY-MM-DD (Melbourne time). */
   subscribed_date: string;
 };
@@ -110,6 +110,10 @@ export type DonationRow = {
   /** Stripe's monthly plan id (the same on every payment of one monthly gift), and whether it has been stopped. */
   subscription_id?: string | null;
   monthly_stopped?: boolean;
+  /** Money given back to the donor, a bank dispute, and a failed monthly card payment (all from Stripe). */
+  refunded_cents?: number;
+  disputed?: boolean;
+  monthly_problem?: boolean;
 };
 
 export type TeamRow = {

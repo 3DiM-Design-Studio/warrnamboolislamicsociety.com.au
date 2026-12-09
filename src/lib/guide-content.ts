@@ -197,6 +197,13 @@ export const GUIDE: Group[] = [
         summary: "Add events, email subscribers, send reminders.",
         parts: [
           {
+            heading: "Find an event",
+            blocks: [
+              { t: "list", items: ["Upcoming events are at the top, soonest first. Finished ones come after.", "Type in the search box to find an event by name, place or speaker.", "Use the filters for On website, Drafts, Cancelled or Finished, or pick a kind of event.", "Press Clear filters to see everything again."] },
+              { t: "tip", text: "Clicking outside a pop-up window no longer closes it, so a half-written form is not lost by accident. Use the Cancel button or the Escape key to close it." },
+            ],
+          },
+          {
             heading: "Add an event",
             blocks: [
               {
@@ -377,6 +384,7 @@ export const GUIDE: Group[] = [
               { t: "list", items: ["The report is an Excel file in the society’s colours with the logo.", "Sheet 1, Summary: total received, number of gifts, average and largest gift, one-time and monthly gifts, how this month compares with last month, and the last six months. It has no personal details, so you can show it to the community.", "Sheet 2, Donations: every gift with its date, donor, type and amount, and a total. Anonymous donors show as Anonymous.", "Sheet 3, Private details: emails, phone numbers and receipt choices. For the committee only. Do not share it."] },
               { t: "tip", text: "At the start of each month, download last month’s report. Pick that month, press Download report, and open the Summary sheet." },
               { t: "warn", text: "Delete only removes the line here. It does not refund money. Refunds are done in Stripe." },
+              { t: "list", items: ["Refunded or Part refunded: you gave money back in Stripe. The tag appears by itself, and the totals and the Excel report count only what you kept.", "Bank dispute: the donor’s bank asked for the money back. Look at it in Stripe within a few days. The tag goes away if you win.", "Card problem: a monthly payment failed (for example the card expired). Stripe tries again by itself. If it keeps failing the gift stops, and the tag changes to Stopped. You may want to email the donor."] },
             ],
           },
           {
@@ -413,8 +421,9 @@ export const GUIDE: Group[] = [
           {
             heading: "How it works",
             blocks: [
-              { t: "flow", items: ["Visitor types email in the footer, or ticks the box on the Membership form", "It appears here", "They get your event emails"] },
-              { t: "list", items: ["After signing up in the footer, a visitor sees a thank-you page. A member who ticks the box on the Membership form joins this list after paying.", "Unsubscribe stops emails to that person. Subscribe again brings them back.", "Delete removes the email completely.", "Download spreadsheet saves an Excel file with a summary page and the full list of emails. It follows the filter you picked (all, subscribed or unsubscribed). The emails are private, so keep the file in the committee.", "Every email has an Unsubscribe link. Those people are marked here automatically."] },
+              { t: "flow", items: ["Visitor types email in the footer", "They get an email with a confirm button", "They press it", "They appear here as Subscribed"] },
+              { t: "p", text: "Someone who only typed their email shows as “Waiting to confirm”. They get no emails until they press the button, so nobody can be signed up by someone else. A member who ticks the box on the Membership form is added straight away." },
+              { t: "list", items: ["After signing up in the footer, a visitor sees a “Please check your email” page. If they do not see the email, ask them to check spam.", "Unsubscribe stops emails to that person. Subscribe again brings them back.", "Delete removes the email completely.", "Download spreadsheet saves an Excel file with a summary page and the full list of emails. It follows the filter you picked (all, subscribed or unsubscribed). People still waiting to confirm are left out. The emails are private, so keep the file in the committee.", "Every email has an Unsubscribe link. Those people are marked here automatically."] },
             ],
           },
         ],

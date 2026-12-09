@@ -7,7 +7,7 @@ import { fetchAll } from "@/lib/fetch-all";
 // The newsletter list: /admin/export/newsletter?status=all|subscribed|unsubscribed
 // Only signed-in admins can open it, because the first thing it does is check the login.
 
-type Row = { email: string; status: "subscribed" | "unsubscribed"; subscribed_date: string };
+type Row = { email: string; status: "subscribed" | "unsubscribed" | "pending"; subscribed_date: string };
 
 export async function GET(request: NextRequest) {
   const { supabase } = await requireAdmin();
@@ -19,7 +19,8 @@ export async function GET(request: NextRequest) {
   );
   if (error) return new Response("The newsletter list could not be loaded. Please try again in a moment.", { status: 500 });
 
-  const everyone = (data ?? []) as Row[];
+  // People still waiting to confirm their email are not on the list yet, so they are left out of the report.
+  const everyone = ((data ?? []) as Row[]).filter((s) => s.status !== "pending");
   const rows = status === "all" ? everyone : everyone.filter((s) => s.status === status);
   const subscribed = everyone.filter((s) => s.status === "subscribed").length;
   const monthStart = `${melbourneToday().slice(0, 7)}-01`;

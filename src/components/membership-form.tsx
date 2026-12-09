@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PaymentFields } from "@/components/payment-panel";
-import { stripePromise } from "@/lib/stripe-client";
+import { startStripe, stripePromise } from "@/lib/stripe-client";
 import { isEmail } from "@/lib/validate";
 
 type Fields = {
@@ -48,6 +48,10 @@ function Card({
     return () => window.removeEventListener("pageshow", reset);
   }, []);
   const [step, setStep] = useState(0);
+  // The card field is on the last step, so start loading Stripe a step early.
+  useEffect(() => {
+    if (step >= 2) startStripe();
+  }, [step]);
 
   const value = Number(fields.amount) || 0;
   const valid = Number.isInteger(value) && value >= 5 && value <= 10000;

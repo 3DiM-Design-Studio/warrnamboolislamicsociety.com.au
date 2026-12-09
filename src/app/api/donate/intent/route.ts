@@ -24,7 +24,7 @@ async function getMonthlyProduct() {
 export async function POST(req: Request) {
   if (tooMany(req, "donate-intent", 12)) return Response.json({ error: "Too many tries. Please wait a few minutes and try again." }, { status: 429 });
   const { amount, frequency, name, email, phone, anonymous, receipt, dedication } =
-    await req.json();
+    (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const dollars = Number(amount);
   if (!Number.isInteger(dollars) || dollars < 5 || dollars > 10000) {
     return Response.json(

@@ -6,9 +6,7 @@ import { useState } from "react";
 
 export function SubscribeForm() {
   const router = useRouter();
-  const [status, setStatus] = useState<"idle" | "sending" | "already" | "error">(
-    "idle",
-  );
+  const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,26 +21,16 @@ export function SubscribeForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, website }),
       });
-      const body = await res.json().catch(() => null);
-      if (res.ok && !body?.already) {
-        // A new subscriber gets the thank-you page. The button stays on "sending" while it opens.
+      if (res.ok) {
+        // Everyone gets the same page ("check your email"), so the form never reveals who is already on the list.
         formEl.reset();
         router.push("/newsletter/thank-you");
         return;
       }
-      setStatus(!res.ok ? "error" : "already");
+      setStatus("error");
     } catch {
       setStatus("error");
     }
-  }
-
-  if (status === "already") {
-    return (
-      <p className="font-medium">
-        This email is already subscribed here. You will keep getting our
-        updates, InshaAllah.
-      </p>
-    );
   }
 
   return (
@@ -70,7 +58,7 @@ export function SubscribeForm() {
         </button>
       </div>
       {status === "error" && (
-        <p className="mt-2 text-sm text-red-700">
+        <p role="alert" className="mt-2 text-sm text-red-700">
           Something went wrong. Please try again.
         </p>
       )}
