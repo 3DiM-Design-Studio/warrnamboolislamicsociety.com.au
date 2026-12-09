@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { RevealOnce } from "@/components/reveal-once";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import type { Metadata } from "next";
 import {
@@ -69,6 +70,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <RouteProgress />
         </Suspense>
         <SmoothScroll />
+        <Suspense fallback={null}>
+          <RevealOnce />
+        </Suspense>
         {children}
         <AnalyticsConsent gaId={process.env.NEXT_PUBLIC_GA_ID} />
       </body>

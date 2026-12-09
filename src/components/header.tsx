@@ -117,7 +117,7 @@ export function Header() {
           <div className="flex items-center gap-2">
             <Link
               href="/donate"
-              className="whitespace-nowrap rounded-full bg-brand-gradient px-5 py-2.5 text-sm font-semibold text-brand-dark hover:brightness-95"
+              className="press inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-brand-gradient px-5 text-sm font-semibold text-brand-dark hover:brightness-95"
             >
               Donate now
             </Link>
@@ -128,7 +128,7 @@ export function Header() {
               onClick={() => setOpenOn(menuOpen ? null : path)}
               className="grid size-11 place-items-center rounded-full lg:hidden"
             >
-              {menuOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
+              {menuOpen ? <X key="x" className="menu-icon size-6" aria-hidden /> : <Menu key="menu" className="menu-icon size-6" aria-hidden />}
             </button>
           </div>
         </div>

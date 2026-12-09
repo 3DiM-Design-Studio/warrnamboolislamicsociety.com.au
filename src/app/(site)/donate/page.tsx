@@ -91,7 +91,7 @@ export default async function Donate() {
               Registered with the ACNC.{" "}
               <Link
                 href="/news/wis-registered-charity-acnc"
-                className="link-fx inline-flex items-center gap-1 font-semibold text-leaf-text"
+                className="link-fx inline-flex min-h-11 items-center gap-1 font-semibold text-leaf-text"
               >
                 Read more <ArrowRight className="size-3.5" aria-hidden />
               </Link>

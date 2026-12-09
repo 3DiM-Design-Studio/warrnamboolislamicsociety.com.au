@@ -50,11 +50,11 @@ export function SubscribeForm() {
           className="w-full bg-transparent py-3 text-base outline-none placeholder:text-brand-dark/50"
         />
         <button
-          aria-label="Subscribe"
+          aria-label={status === "sending" ? "Subscribing" : "Subscribe"}
           disabled={status === "sending"}
           className="grid size-11 shrink-0 place-items-center text-lg disabled:opacity-50"
         >
-          <ArrowRight className="size-5" aria-hidden />
+          <ArrowRight className={`size-5 ${status === "sending" ? "animate-pulse" : ""}`} aria-hidden />
         </button>
       </div>
       {status === "error" && (

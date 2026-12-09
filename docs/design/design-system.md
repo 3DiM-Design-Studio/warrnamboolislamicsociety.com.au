@@ -45,6 +45,19 @@ Buttons (`btn-primary`, `btn-secondary`), form fields with a visible label above
 ## Motion
 - Purpose only: feedback, orientation and a small amount of delight. Durations 150 to 300ms for controls and up to about 900ms for page-load moments.
 - Animate `transform` and `opacity`. Smooth scrolling (Lenis) and the scroll-driven card entrances are switched off by "reduce motion".
+- **Tokens** (globals.css): `--dur-fast` 150ms (feedback), `--dur-base` 250ms (menus, larger moves), `--ease` cubic-bezier(0.4, 0, 0.2, 1) (slow in, slow out). Use these for new work. Larger moves never exceed about 500ms.
+- **Principles used, and where:**
+  - Origin: the mobile menu grows from its button's corner (top right).
+  - Follow through: the menu icon turns as the menu opens and closes (`.menu-icon`).
+  - Squash: a 0.97 press on buttons (`.btn-primary`, `.btn-secondary`, and `.press` for the Donate pill, quick amounts and gallery filters). Removed under "reduce motion".
+  - Stagger: grids of cards rise one after another (`.reveal-cards`), once. `components/reveal-once.tsx` marks a card done when half of it has been seen, so scrolling back does not replay it.
+  - Immediate feedback (Doherty): buttons show a pressed state, forms say "Sending..." or "Processing...", the newsletter arrow pulses while sending.
+  - Frequency: links, FAQ rows, form fields and navigation get only a quick colour change, with no movement.
+  - Interruptibility: the menu closes with Escape, a tap outside, or its button. Dialogs close with Escape. Nothing blocks scrolling.
+- **Reduced motion:** one blanket rule near-zeroes every animation and transition. The press squeeze, Lenis, the scroll-driven card entrances and the hero drift are also off.
+- **Elevation (three levels):** `--elev-1` cards, `--elev-2` menus and popovers, `--elev-3` dialogs. The Tailwind shadow classes are mapped to these. Do not add shadows to every element.
+- **Touch targets:** at least 44px tall for buttons, chips, tabs, header links, the next-prayer strip and icon buttons. Fields wrapped in a label count as 44px because the whole label is tappable.
+- **Excluded on purpose:** blurred icon swaps, 3D tilt, dark mode depth (there is no dark mode), multiply blending, masked edges (no sideways-scrolling gallery), confetti or dramatic success effects, and any new animation library. Existing JavaScript effects (Lenis, footer waves, desktop slats) stay as they are and no new continuous ones are added.
 - Loading uses grey placeholder shapes and a thin progress line, not spinners, so the page does not jump.
 - Heavy visuals (the footer waves, the Stripe card field's background) start only when needed, and not on phones.
 

@@ -85,7 +85,7 @@ export function GalleryGrid({ photos }: { photos: PublicPhoto[] }) {
     setCount(STEP);
   };
   const pill = (active: boolean) =>
-    `rounded-full border-2 px-4 py-2 text-sm font-semibold transition-colors ${active ? "border-brand-dark bg-brand-dark text-white" : "border-brand-dark/25 hover:border-brand-dark"}`;
+    `press inline-flex min-h-11 items-center rounded-full border-2 px-4 text-sm font-semibold ${active ? "border-brand-dark bg-brand-dark text-white" : "border-brand-dark/25 hover:border-brand-dark"}`;
 
   return (
     <div>

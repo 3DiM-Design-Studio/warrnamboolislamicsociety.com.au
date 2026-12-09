@@ -2,6 +2,14 @@
 @import "lenis/dist/lenis.css";
 
 :root {
+  /* Motion: two durations and one easing curve (slow in, slow out). Feedback 150ms, larger moves 250ms. */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Elevation: three levels only. 1 = cards, 2 = menus and popovers, 3 = dialogs. */
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.06);
+  --elev-2: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+  --elev-3: 0 24px 48px -12px rgb(0 0 0 / 0.3);
   --background: #f4f4f0;
   --foreground: #121512;
   --brand: #121512;
@@ -47,6 +55,12 @@
   --color-sand: var(--sand);
   --color-sand-dark: var(--sand-dark);
   --font-sans: var(--font-libre-franklin), system-ui, sans-serif;
+  /* The site's shadows all come from the three elevation levels above. */
+  --shadow-sm: var(--elev-1);
+  --shadow-md: var(--elev-2);
+  --shadow-lg: var(--elev-2);
+  --shadow-xl: var(--elev-2);
+  --shadow-2xl: var(--elev-3);
 }
 
 body {
@@ -181,9 +195,19 @@ body {
   font-weight: 600;
   color: var(--brand-dark);
   cursor: pointer;
-  transition: filter 150ms;
+  transition: filter var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .btn-primary:hover { filter: brightness(0.95); }
+/* Pressed: a small squeeze, so the tap is felt straight away. */
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.press:active:not(:disabled) { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled),
+  .press:active:not(:disabled) { transform: none; }
+}
+.press { transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease); }
 .btn-primary:disabled { cursor: not-allowed; opacity: 0.6; }
 
 /* The website's second button: a plain pill with a dark outline. */
@@ -197,7 +221,7 @@ body {
   padding: 0.625rem 1.25rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .btn-secondary:hover { border-color: var(--brand-dark); }
 
@@ -215,7 +239,11 @@ html[data-home="1"] .site-header-inner { padding-inline: 1.5rem; }
 @media (min-width: 640px) { html[data-home="1"] .site-header-inner { padding-inline: 2.5rem; } }
 .site-pill { background-color: rgb(255 255 255 / 0.9); backdrop-filter: blur(8px); transition: background-color 150ms, color 150ms; }
 html[data-home="1"][data-top="1"] .site-pill:not([data-menu]) { background-color: transparent; backdrop-filter: none; color: #fff; }
-.site-menu { inset-inline: 1rem; }
+.site-menu { inset-inline: 1rem; transform-origin: top right; animation: menu-in var(--dur-base) var(--ease) both; }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.96) translateY(-6px); } to { opacity: 1; transform: none; } }
+/* The menu button's icon turns as the menu opens or closes. */
+.menu-icon { animation: icon-turn var(--dur-fast) var(--ease) both; }
+@keyframes icon-turn { from { opacity: 0; transform: rotate(-90deg) scale(0.8); } to { opacity: 1; transform: none; } }
 html[data-home="1"] .site-menu { inset-inline: 1.5rem; }
 @media (min-width: 640px) { html[data-home="1"] .site-menu { inset-inline: 2.5rem; } }
 
@@ -397,6 +425,8 @@ html:not([data-home="1"]) .prayer-strip { display: none; }
     }
     .reveal-cards > *:nth-child(3n + 2) { animation-range: entry 10% entry 48%; }
     .reveal-cards > *:nth-child(3n + 3) { animation-range: entry 16% entry 54%; }
+    /* Once a card has been seen (components/reveal-once.tsx marks it), it stays put: no replay when scrolling back. */
+    .reveal-cards > [data-done] { animation: none; }
     /* The picture in a service card floats up and grows a little as it arrives */
     .feature-art {
       animation: art-arrive linear backwards;

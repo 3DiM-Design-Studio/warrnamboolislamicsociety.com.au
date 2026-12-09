@@ -17,7 +17,7 @@ export function WhatsAppIcon(props: SVGProps<SVGSVGElement>) {
 }
 
 const circle = "grid size-11 place-items-center rounded-full border border-brand-dark/25 text-brand-dark transition-colors hover:border-brand-dark hover:bg-brand-dark hover:text-white";
-const pill = "inline-flex items-center gap-2 rounded-full border border-brand-dark/25 px-3.5 py-2 text-sm font-semibold transition-colors hover:border-brand-dark";
+const pill = "inline-flex min-h-11 items-center gap-2 rounded-full border border-brand-dark/25 px-3.5 py-2 text-sm font-semibold transition-colors hover:border-brand-dark";
 
 /** Facebook and WhatsApp buttons. A button shows only when its link has been filled in (Website info in the admin panel). */
 export function SocialRow({ facebook, whatsapp, label, round = false, className = "" }: { facebook?: string; whatsapp?: string; label?: string; round?: boolean; className?: string }) {

@@ -192,7 +192,7 @@ function Card({
                 onClick={() =>
                   set("amount", String(Math.min(10000, value + a)))
                 }
-                className="rounded-full border-2 border-brand-dark/30 px-4 py-1.5 font-medium hover:border-brand-dark"
+                className="press inline-flex min-h-11 items-center rounded-full border-2 border-brand-dark/30 px-4 font-medium hover:border-brand-dark"
               >
                 +{a}
               </button>

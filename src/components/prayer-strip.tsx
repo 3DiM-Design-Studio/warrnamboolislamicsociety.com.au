@@ -36,7 +36,7 @@ const minuteNow = () => Math.floor(Date.now() / 60000);
 
 function Line({ text }: { text: string }) {
   return (
-    <span className="flex shrink-0 items-center gap-3 pr-10 text-sm font-semibold whitespace-nowrap">
+    <span className="flex min-h-11 shrink-0 items-center gap-3 pr-10 text-sm font-semibold whitespace-nowrap">
       <Moon className="size-4" aria-hidden />
       {text}
     </span>
@@ -60,7 +60,7 @@ export function PrayerStrip({ iqamah }: { iqamah: TodayIqamah | null }) {
           ))}
         </span>
       </span>
-      <span className="prayer-strip-static px-4 py-2 text-center text-sm font-semibold">{text}</span>
+      <span className="prayer-strip-static px-4 py-3 text-center text-sm font-semibold">{text}</span>
     </Link>
   );
 }
