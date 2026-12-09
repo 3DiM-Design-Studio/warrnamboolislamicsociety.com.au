@@ -67,37 +67,42 @@ function Card({
       return;
     }
 
-    const res = await fetch("/api/donate/intent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        amount: value,
-        frequency,
-        name,
-        email,
-        phone,
-        anonymous,
-        receipt,
-        dedication: dedicate ? dedication : "",
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error ?? "Something went wrong. Please try again.");
-      setBusy(false);
-      return;
-    }
+    // A dropped connection must never leave the button stuck on "Processing".
+    try {
+      const res = await fetch("/api/donate/intent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: value,
+          frequency,
+          name,
+          email,
+          phone,
+          anonymous,
+          receipt,
+          dedication: dedicate ? dedication : "",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong. Please try again.");
+        setBusy(false);
+        return;
+      }
 
-    const { error: confirmError } = await stripe.confirmPayment({
-      elements,
-      clientSecret: data.clientSecret,
-      confirmParams: {
-        return_url: `${window.location.origin}/donate/thank-you`,
-        payment_method_data: { billing_details: { name, email } },
-      },
-    });
-    // Only reached on error; on success the browser is redirected.
-    setError(confirmError.message ?? "Your payment could not be completed.");
+      const { error: confirmError } = await stripe.confirmPayment({
+        elements,
+        clientSecret: data.clientSecret,
+        confirmParams: {
+          return_url: `${window.location.origin}/donate/thank-you`,
+          payment_method_data: { billing_details: { name, email } },
+        },
+      });
+      // Only reached on error; on success the browser is redirected.
+      setError(confirmError.message ?? "Your payment could not be completed.");
+    } catch {
+      setError("We could not reach the server. You have not been charged. Please check your internet and press the button again.");
+    }
     setBusy(false);
   }
 
@@ -247,7 +252,7 @@ function Card({
       </div>
 
       {error && (
-        <p className="border-t border-border px-6 py-3 text-sm text-red-700 sm:px-8">
+        <p role="alert" className="border-t border-border px-6 py-3 text-sm text-red-700 sm:px-8">
           {error}
         </p>
       )}

@@ -249,7 +249,7 @@ export const GUIDE: Group[] = [
           },
           {
             heading: "Show on the website?",
-            blocks: [{ t: "list", items: ["Yes, show it: visible to everyone.", "Draft: hidden while you finish.", "Cancelled: the page says it is cancelled."] }],
+            blocks: [{ t: "list", items: ["Yes, show it: visible to everyone.", "Draft: hidden while you finish.", "Cancelled: the page says it is cancelled. Links in old emails still open it."] }],
           },
         ],
       },
@@ -335,6 +335,7 @@ export const GUIDE: Group[] = [
             heading: "How people appear",
             blocks: [
               { t: "flow", items: ["Visitor fills the Membership form", "They appear here", "Nothing to approve"] },
+              { t: "tip", text: "A member is saved as soon as their payment goes through, even if they close the page straight after paying. Long lists (over 1,000 people) now load in full." },
               { t: "tip", text: "The form has a box “Email me about events and news”. If a member ticks it, their email also joins the Newsletter list after they pay, so they get event emails, reminders and updates with an Unsubscribe link. If their email is already on the list, the form says “You are already subscribed” instead. Members who do not tick it are not emailed." },
               { t: "tip", text: "Membership starts from $5. The member chooses the amount. Use the suburb filter and the sort choice above the list to find people. A bar on Overview and a number beside Members show new joiners until you open this page." },
             ],
@@ -376,6 +377,16 @@ export const GUIDE: Group[] = [
               { t: "list", items: ["The report is an Excel file in the society’s colours with the logo.", "Sheet 1, Summary: total received, number of gifts, average and largest gift, one-time and monthly gifts, how this month compares with last month, and the last six months. It has no personal details, so you can show it to the community.", "Sheet 2, Donations: every gift with its date, donor, type and amount, and a total. Anonymous donors show as Anonymous.", "Sheet 3, Private details: emails, phone numbers and receipt choices. For the committee only. Do not share it."] },
               { t: "tip", text: "At the start of each month, download last month’s report. Pick that month, press Download report, and open the Summary sheet." },
               { t: "warn", text: "Delete only removes the line here. It does not refund money. Refunds are done in Stripe." },
+            ],
+          },
+          {
+            heading: "Stop (cancel or remove) a monthly gift",
+            blocks: [
+              { t: "p", text: "A monthly donor is charged by Stripe every month on its own. It carries on until it is stopped. Deleting the line in the list does NOT stop it." },
+              { t: "steps", items: ["Open Donations.", "Choose “Monthly only” in the type filter, and search for the donor’s name or email.", "Press Stop monthly gift on any of their lines.", "Press Yes, stop it."] },
+              { t: "list", items: ["No more payments are taken, from that moment.", "Their lines stay in the list, with a grey “Stopped” tag, so your totals stay right.", "The donor is emailed to say it has stopped.", "The button disappears once it is stopped."] },
+              { t: "tip", text: "Donors can also stop it themselves. Every monthly receipt has a “Manage or stop my monthly gift” button (when the Stripe portal link is set up). When they use it, the line here turns to Stopped by itself." },
+              { t: "warn", text: "If the line has no Stop monthly gift button, it was made before monthly plans were tracked. Stop it in Stripe instead: Customers, open the donor, open the subscription, Cancel subscription." },
             ],
           },
         ],

@@ -20,6 +20,7 @@ import {
   xlsxResponse,
 } from "@/lib/excel-report";
 import { melbourneToday } from "@/lib/prayer";
+import { fetchAll } from "@/lib/fetch-all";
 
 // The donations report: /admin/export/donations?month=2026-11  (or month=all for every donation).
 // Only signed-in admins can open it, because the first thing it does is check the login.
@@ -52,13 +53,15 @@ export async function GET(request: NextRequest) {
 
   // The donations in the period, plus the six months up to it (for the trend) in one go.
   const trendStart = `${addMonths(month, -5)}-01`;
-  let query = supabase
-    .from("donations")
-    .select("submitted_date,donor_name,anonymous,email,phone,amount_cents,frequency,wants_receipt,dedication")
-    .order("submitted_date", { ascending: true })
-    .limit(20000);
-  if (!all) query = query.gte("submitted_date", trendStart).lt("submitted_date", `${addMonths(month, 1)}-01`);
-  const { data, error } = await query;
+  const { data, error } = await fetchAll((from, to) => {
+    let query = supabase
+      .from("donations")
+      .select("submitted_date,donor_name,anonymous,email,phone,amount_cents,frequency,wants_receipt,dedication")
+      .order("submitted_date", { ascending: true })
+      .order("id");
+    if (!all) query = query.gte("submitted_date", trendStart).lt("submitted_date", `${addMonths(month, 1)}-01`);
+    return query.range(from, to);
+  });
   if (error) return new Response("The donations could not be loaded. Please try again in a moment.", { status: 500 });
 
   const everything = (data ?? []) as Row[];

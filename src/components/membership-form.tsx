@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PaymentFields } from "@/components/payment-panel";
 import { stripePromise } from "@/lib/stripe-client";
+import { isEmail } from "@/lib/validate";
 
 type Fields = {
   amount: string;
@@ -58,16 +59,26 @@ function Card({
   const aboutValid =
     fields.firstName.trim() !== "" &&
     fields.lastName.trim() !== "" &&
-    /^\S+@\S+\.\S+$/.test(fields.email) &&
+    isEmail(fields.email) &&
     fields.address.trim() !== "" &&
     fields.suburb.trim() !== "" &&
     /^\d{4}$/.test(fields.postcode);
   const stepValid = [aboutValid, true, valid, true][step];
+  // Says what is missing, so "Next" never fails silently.
+  function whatIsMissing() {
+    if (step === 0) {
+      if (!fields.firstName.trim() || !fields.lastName.trim()) return "Please enter your first and last name.";
+      if (!isEmail(fields.email)) return "Please enter a valid email address, like name@example.com.";
+      if (!fields.address.trim() || !fields.suburb.trim()) return "Please enter your street address and suburb.";
+      return "Please enter your 4-digit postcode.";
+    }
+    return "The smallest contribution is $5. Please enter a whole number from 5 to 10,000.";
+  }
 
   // Step 2 asks about event emails. If this address is already on the newsletter list, say so instead of asking again.
   const [subscribed, setSubscribed] = useState<{ email: string; yes: boolean } | null>(null);
   useEffect(() => {
-    if (step !== 1 || !/^\S+@\S+\.\S+$/.test(fields.email)) return;
+    if (step !== 1 || !isEmail(fields.email)) return;
     const email = fields.email.trim().toLowerCase();
     let live = true;
     fetch("/api/subscribe/status", {
@@ -88,7 +99,10 @@ function Card({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (step < 3) {
-      if (stepValid) setStep(step + 1);
+      if (stepValid) {
+        setError("");
+        setStep(step + 1);
+      } else setError(whatIsMissing());
       return;
     }
     if (!stripe || !elements || !valid) return;
@@ -102,41 +116,46 @@ function Card({
       return;
     }
 
-    const res = await fetch("/api/membership/intent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...fields,
-        amount: value,
-        updates: fields.updates && !alreadyOnList,
-        spouse: fields.showSpouse ? fields.spouse : "",
-        familyMembers: String(
-          1 + (fields.showSpouse ? 1 : 0) + fields.children.length,
-        ),
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error ?? "Something went wrong. Please try again.");
-      setBusy(false);
-      return;
-    }
+    // A dropped connection must never leave the button stuck on "Processing".
+    try {
+      const res = await fetch("/api/membership/intent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...fields,
+          amount: value,
+          updates: fields.updates && !alreadyOnList,
+          spouse: fields.showSpouse ? fields.spouse : "",
+          familyMembers: String(
+            1 + (fields.showSpouse ? 1 : 0) + fields.children.length,
+          ),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong. Please try again.");
+        setBusy(false);
+        return;
+      }
 
-    const { error: confirmError } = await stripe.confirmPayment({
-      elements,
-      clientSecret: data.clientSecret,
-      confirmParams: {
-        return_url: `${window.location.origin}/membership/thank-you`,
-        payment_method_data: {
-          billing_details: {
-            name: `${fields.firstName} ${fields.lastName}`.trim(),
-            email: fields.email,
+      const { error: confirmError } = await stripe.confirmPayment({
+        elements,
+        clientSecret: data.clientSecret,
+        confirmParams: {
+          return_url: `${window.location.origin}/membership/thank-you`,
+          payment_method_data: {
+            billing_details: {
+              name: `${fields.firstName} ${fields.lastName}`.trim(),
+              email: fields.email,
+            },
           },
         },
-      },
-    });
-    // Only reached on error; on success the browser is redirected.
-    setError(confirmError.message ?? "Your payment could not be completed.");
+      });
+      // Only reached on error; on success the browser is redirected.
+      setError(confirmError.message ?? "Your payment could not be completed.");
+    } catch {
+      setError("We could not reach the server. You have not been charged. Please check your internet and press the button again.");
+    }
     setBusy(false);
   }
 
@@ -470,7 +489,7 @@ function Card({
         </div>
 
         {error && (
-          <p className="border-t border-border px-6 py-3 text-sm text-red-700 sm:px-8">
+          <p role="alert" className="border-t border-border px-6 py-3 text-sm text-red-700 sm:px-8">
             {error}
           </p>
         )}
@@ -485,9 +504,7 @@ function Card({
             </button>
           )}
           <button
-            disabled={
-              !stepValid || busy || (step === 3 && (!stripe || !elements))
-            }
+            disabled={busy || (step === 3 && (!stripe || !elements))}
             className="btn-primary"
           >
             {step < 3

@@ -166,6 +166,8 @@ create table if not exists public.donations (
 );
 -- (for a donations table created before monthly payments were tracked)
 alter table public.donations add column if not exists invoice_id text unique;
+-- (set when a monthly gift is stopped, by the committee or by the donor in Stripe's portal)
+alter table public.donations add column if not exists monthly_stopped boolean not null default false;
 create index if not exists donations_submitted_idx on public.donations (submitted_date desc);
 
 -- People who gave their email in the website footer for community updates.
@@ -383,7 +385,7 @@ create policy wis_jumuah_write on public.jumuah_seasons for all to authenticated
 create policy wis_posts_read on public.posts for select to anon, authenticated using (status = 'published' or public.is_admin());
 create policy wis_posts_write on public.posts for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
-create policy wis_events_read on public.events for select to anon, authenticated using (status = 'published' or public.is_admin());
+create policy wis_events_read on public.events for select to anon, authenticated using (status in ('published', 'cancelled') or public.is_admin());
 create policy wis_events_write on public.events for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- Members: only the server adds them (after a payment is checked). Visitors cannot read or write this table directly.

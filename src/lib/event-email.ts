@@ -4,6 +4,7 @@ import { eventTypeLabel } from "@/lib/event-types";
 import { mailConfigured, sendMail } from "@/lib/mail";
 import { fmtHM, melbourneToday } from "@/lib/prayer";
 import { SITE_URL } from "@/lib/site-url";
+import { fetchAll } from "@/lib/fetch-all";
 
 type EventForEmail = {
   id: string;
@@ -36,7 +37,9 @@ export type AnnounceResult = { status: "sent"; sent: number; failed: number } | 
 export async function announceEvent(supabase: SupabaseClient, event: EventForEmail, kind: "new" | "reminder" | "update" | "cancelled" = "new"): Promise<AnnounceResult> {
   const origin = SITE_URL;
   if (!mailConfigured()) return { status: "not-configured" };
-  const { data, error } = await supabase.from("subscribers").select("email,unsub_token").eq("status", "subscribed");
+  const { data, error } = await fetchAll((from, to) =>
+    supabase.from("subscribers").select("email,unsub_token").eq("status", "subscribed").order("id").range(from, to),
+  );
   if (error) throw new Error(error.message);
   const people = data ?? [];
   if (people.length === 0) return { status: "no-subscribers" };

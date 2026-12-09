@@ -1,5 +1,6 @@
 import { tooMany } from "@/lib/rate-limit";
 import { stripe } from "@/lib/stripe";
+import { isEmail } from "@/lib/validate";
 
 type Member = {
   firstName: string;
@@ -32,8 +33,8 @@ export async function POST(req: Request) {
     );
   }
   const m: Member = {
-    firstName: clean(body.firstName),
-    lastName: clean(body.lastName),
+    firstName: clean(body.firstName, 60),
+    lastName: clean(body.lastName, 60),
     phone: clean(body.phone, 30),
     email: clean(body.email, 150),
     address: clean(body.address, 200),
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
       .slice(0, 5)
       .map((c: unknown) => clean(c)),
   };
-  if (!m.firstName || !m.lastName || !/^\S+@\S+\.\S+$/.test(m.email)) {
+  if (!m.firstName || !m.lastName || !isEmail(m.email)) {
     return Response.json(
       { error: "Please enter your name and a valid email address." },
       { status: 400 },

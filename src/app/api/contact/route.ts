@@ -3,6 +3,7 @@ import { sendMail } from "@/lib/mail";
 import { tooMany } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createAnonClient, hasSupabase } from "@/lib/supabase/anon";
+import { isEmail } from "@/lib/validate";
 
 const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
   if (name.length > 120 || email.length > 200 || message.length > 5000) {
     return Response.json({ error: "That message is too long. Please shorten it and try again." }, { status: 400 });
   }
-  if (!/^\S+@\S+\.\S+$/.test(email)) {
+  if (!isEmail(email)) {
     return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
 

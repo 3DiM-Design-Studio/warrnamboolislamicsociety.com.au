@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { deleteDonation, resendDonationReceipt } from "@/lib/actions/donations";
+import { deleteDonation, resendDonationReceipt, stopMonthlyGift } from "@/lib/actions/donations";
 import type { DonationRow } from "@/lib/types";
 import { fmtDate } from "@/components/admin/format";
 import { Avatar, List, Row } from "@/components/admin/list";
@@ -31,6 +31,7 @@ export function DonationsManager({ donations, month }: { donations: DonationRow[
   const [viewing, setViewing] = useState<DonationRow | null>(null);
   const [deleting, setDeleting] = useState<DonationRow | null>(null);
   const [resending, setResending] = useState<DonationRow | null>(null);
+  const [stopping, setStopping] = useState<DonationRow | null>(null);
   const [reporting, setReporting] = useState(false);
   const [reportMonth, setReportMonth] = useState(month);
   const [allTime, setAllTime] = useState(false);
@@ -132,6 +133,7 @@ export function DonationsManager({ donations, month }: { donations: DonationRow[
                       <span className="font-semibold">
                         {d.anonymous ? "Anonymous" : d.donor_name || d.email}{" "}
                         <Badge tone={d.frequency === "monthly" ? "gold" : "green"}>{d.frequency === "monthly" ? "Monthly" : "Once"}</Badge>
+                        {d.frequency === "monthly" && d.monthly_stopped && <Badge tone="grey">Stopped</Badge>}
                       </span>
                     </span>
                   }
@@ -141,6 +143,11 @@ export function DonationsManager({ donations, month }: { donations: DonationRow[
                       <Button small variant="primary" onClick={() => setViewing(d)}>
                         View
                       </Button>
+                      {d.frequency === "monthly" && d.subscription_id && !d.monthly_stopped && (
+                        <Button small onClick={() => setStopping(d)}>
+                          Stop monthly gift
+                        </Button>
+                      )}
                       {d.wants_receipt && d.email && (
                         <Button small onClick={() => setResending(d)}>
                           Resend receipt
@@ -234,10 +241,18 @@ export function DonationsManager({ donations, month }: { donations: DonationRow[
         onConfirm={() => resending && run(() => resendDonationReceipt(resending.id), () => setResending(null))}
       />
       <ConfirmDialog
+        open={stopping !== null}
+        onClose={() => setStopping(null)}
+        pending={pending}
+        confirmLabel="Yes, stop it"
+        message={stopping ? `Stop the monthly ${money(stopping.amount_cents)} gift from ${stopping.donor_name || stopping.email}? No more payments will be taken. Payments already made stay in the list. The donor gets an email to say it has stopped.` : ""}
+        onConfirm={() => stopping && run(() => stopMonthlyGift(stopping.id), () => setStopping(null))}
+      />
+      <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}
         pending={pending}
-        message={deleting ? `Delete this ${money(deleting.amount_cents)} donation from the list? The payment stays in Stripe. This cannot be undone.` : ""}
+        message={deleting ? `Delete this ${money(deleting.amount_cents)} donation from the list? The payment stays in Stripe. This cannot be undone.${deleting.frequency === "monthly" && !deleting.monthly_stopped ? " This does NOT stop the monthly payments. Use \"Stop monthly gift\" for that." : ""}` : ""}
         onConfirm={() => deleting && run(() => deleteDonation(deleting.id), () => setDeleting(null))}
       />
     </>

@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { COLOR, DATE_FORMAT, FONT, addBanner, asDate, bodyCell, newWorkbook, noteRow, prettyDay, printSetup, safeText, sectionTitle, statTile, tableHeader, xlsxResponse } from "@/lib/excel-report";
 import { melbourneToday } from "@/lib/prayer";
+import { fetchAll } from "@/lib/fetch-all";
 
 // The newsletter list: /admin/export/newsletter?status=all|subscribed|unsubscribed
 // Only signed-in admins can open it, because the first thing it does is check the login.
@@ -13,7 +14,9 @@ export async function GET(request: NextRequest) {
   const asked = request.nextUrl.searchParams.get("status");
   const status = asked === "subscribed" || asked === "unsubscribed" ? asked : "all";
 
-  const { data, error } = await supabase.from("subscribers").select("email,status,subscribed_date").order("subscribed_date", { ascending: false }).limit(50000);
+  const { data, error } = await fetchAll((from, to) =>
+    supabase.from("subscribers").select("email,status,subscribed_date").order("subscribed_date", { ascending: false }).order("id").range(from, to),
+  );
   if (error) return new Response("The newsletter list could not be loaded. Please try again in a moment.", { status: 500 });
 
   const everyone = (data ?? []) as Row[];

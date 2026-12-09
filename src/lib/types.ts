@@ -107,6 +107,9 @@ export type DonationRow = {
   /** Stripe ids, used to rebuild the same receipt number. */
   payment_intent?: string | null;
   invoice_id?: string | null;
+  /** Stripe's monthly plan id (the same on every payment of one monthly gift), and whether it has been stopped. */
+  subscription_id?: string | null;
+  monthly_stopped?: boolean;
 };
 
 export type TeamRow = {

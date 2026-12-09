@@ -24,6 +24,7 @@ import {
 } from "@/lib/prayer";
 import { timetableAzan } from "@/lib/timetable";
 import type { JumuahRow, PrayerSettingsRow, RamadanRow, SettingsRow } from "@/lib/types";
+import { fetchAll } from "@/lib/fetch-all";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -52,7 +53,7 @@ export default async function OverviewPage() {
     supabase.from("prayer_settings").select("rules,show_on_site").eq("id", 1).maybeSingle(),
     supabase.from("ramadan_periods").select("id,name,start_date,end_date,isha_iqamah,taraweeh"),
     supabase.from("jumuah_seasons").select("id,name,start_month,start_day,end_month,end_day,jumuah_time"),
-    supabase.from("donations").select("submitted_date,amount_cents").gte("submitted_date", `${monthKeys[0].key}-01`).limit(5000),
+    fetchAll((from, to) => supabase.from("donations").select("submitted_date,amount_cents").gte("submitted_date", `${monthKeys[0].key}-01`).order("id").range(from, to)),
     supabase.from("contacts").select("submitted_date", { count: "exact" }).eq("status", "new").order("submitted_date", { ascending: true }).limit(1),
     supabase.from("subscribers").select("id", { count: "exact", head: true }).eq("status", "subscribed"),
     supabase.from("subscribers").select("id", { count: "exact", head: true }).eq("status", "subscribed").gte("subscribed_date", thisMonthStart),

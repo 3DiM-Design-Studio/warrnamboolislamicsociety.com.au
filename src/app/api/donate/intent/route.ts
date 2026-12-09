@@ -1,5 +1,6 @@
 import { tooMany } from "@/lib/rate-limit";
 import { stripe } from "@/lib/stripe";
+import { isEmail } from "@/lib/validate";
 
 // Stripe subscription items need a product id, so keep one reusable product for monthly gifts.
 let monthlyProductId: string | undefined;
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  if (typeof email !== "string" || !/^\S+@\S+\.\S+$/.test(email)) {
+  if (typeof email !== "string" || !isEmail(email)) {
     return Response.json(
       { error: "Please enter a valid email address." },
       { status: 400 },

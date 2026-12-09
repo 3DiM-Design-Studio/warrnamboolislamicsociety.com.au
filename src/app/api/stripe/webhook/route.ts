@@ -2,7 +2,9 @@ import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createAnonClient, hasSupabase } from "@/lib/supabase/anon";
-import { receiptNumber, sendDonationReceipt } from "@/lib/receipt-email";
+import { recordMembership } from "@/lib/membership-record";
+import { receiptNumber, sendDonationReceipt, sendMonthlyStoppedEmail } from "@/lib/receipt-email";
+import { isEmail } from "@/lib/validate";
 
 type Metadata = Record<string, string> | null | undefined;
 
@@ -37,7 +39,7 @@ async function record(
 
   // The donor asked for a receipt (the form's default is yes). Sent only once, when the gift is first saved.
   const email = (md.donor_email ?? "").trim();
-  if (md.wants_receipt !== "no" && /^\S+@\S+\.\S+$/.test(email)) {
+  if (md.wants_receipt !== "no" && isEmail(email)) {
     const receiptNo = receiptNumber(payment.payment_intent, payment.invoice_id);
     await sendDonationReceipt({
       to: email,
@@ -47,6 +49,24 @@ async function record(
       date: new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Melbourne" }).format(new Date(payment.created * 1000)),
       monthly: Boolean(payment.subscription_id),
       receiptNo,
+    });
+  }
+}
+
+// Marks every payment of this monthly gift as stopped, and emails the donor once to say so.
+async function monthlyStopped(sub: Stripe.Subscription) {
+  if (sub.metadata?.kind !== "donation") return;
+  const admin = createAdminClient();
+  if (admin) {
+    const { error } = await admin.from("donations").update({ monthly_stopped: true }).eq("subscription_id", sub.id);
+    if (error) throw new Error(error.message);
+  }
+  const email = (sub.metadata.donor_email ?? "").trim();
+  if (isEmail(email)) {
+    await sendMonthlyStoppedEmail({
+      to: email,
+      name: sub.metadata.donor_name || "Friend",
+      amountCents: sub.items.data[0]?.price?.unit_amount ?? 0,
     });
   }
 }
@@ -67,7 +87,12 @@ export async function POST(req: Request) {
   try {
     if (event.type === "payment_intent.succeeded") {
       const pi = event.data.object;
+      // A paid membership is saved here too, so it is not lost if the member closes the page after paying.
+      if (pi.metadata?.kind === "membership") await recordMembership(pi.id);
       await record(pi.metadata, { amount: pi.amount, created: event.created, payment_intent: pi.id });
+    } else if (event.type === "customer.subscription.deleted") {
+      // A monthly gift ended (donor used Stripe's portal, the committee pressed "Stop", or the card kept failing).
+      await monthlyStopped(event.data.object);
     } else if (event.type === "invoice.paid") {
       const invoice = event.data.object;
       const sub = invoice.parent?.subscription_details;
